@@ -1,9 +1,0 @@
-Epoch   0 | loss=1.4817 train_pt_acc=66.46% inst_miou=71.28% cls_miou=49.21% test_pt_acc=81.06% lr=0.00e+00 train=238s epoch=260s peak_mem=4538MiB total=260s
-
-===== shapenetpart_1 =====
-Best instance mIoU: 71.28% at epoch 0
-Params: 20,920,316 (head: 3,761,394)
-Grid: 32³  voxel: gaussian σ=0.05
-Backbone: small  Batch: 8
-Peak mem: 4538MiB
-Time: 260s (260s/epg avg)
