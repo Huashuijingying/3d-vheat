@@ -1,0 +1,22 @@
+=== [axes2] baseline -> experiments/results/e4_axes2_baseline.json
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/e4_axes2_baseline.json | clean_acc=0.7591 n=1860
+=== [axes2] none -> experiments/results/e4_axes2_none.json
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/e4_axes2_none.json | clean_acc=0.7586 n=1860
+=== [axes2] ideal -> experiments/results/e4_axes2_ideal.json
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/e4_axes2_ideal.json | clean_acc=0.7167 n=1860
+=== [axes2] steps2 -> experiments/results/e4_axes2_steps2.json
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/e4_axes2_steps2.json | clean_acc=0.7231 n=1860
+=== [axes2] sharp050 -> experiments/results/e4_axes2_sharp050.json
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/e4_axes2_sharp050.json | clean_acc=0.7581 n=1860
+=== [axes2] sharp200 -> experiments/results/e4_axes2_sharp200.json
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/e4_axes2_sharp200.json | clean_acc=0.7398 n=1860
+=== [axes2] sharp400 -> experiments/results/e4_axes2_sharp400.json
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/e4_axes2_sharp400.json | clean_acc=0.7419 n=1860
+=== axes2 done (2026-09-18 17:29:16) ===

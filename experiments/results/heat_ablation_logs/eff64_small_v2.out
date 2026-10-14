@@ -1,0 +1,42 @@
+Traceback (most recent call last):
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/runpy.py", line 194, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/home/zxy/3dvheat-full/experiments/efficiency/measure_efficiency.py", line 115, in <module>
+    run()
+  File "/home/zxy/3dvheat-full/experiments/efficiency/measure_efficiency.py", line 105, in run
+    rec = _measure_gpu(model, bs, args.n_points, args.iters, args.warmup)
+  File "/home/zxy/3dvheat-full/experiments/efficiency/measure_efficiency.py", line 52, in _measure_gpu
+    model(x)
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/zxy/3dvheat-full/vheat3d/modules/vheat3d_migrated.py", line 360, in forward
+    features = self.forward_features(x)
+  File "/home/zxy/3dvheat-full/vheat3d/modules/vheat3d_migrated.py", line 346, in forward_features
+    voxel_features = stage(voxel_features, mask, self.freq_embed[freq_idx])
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/zxy/3dvheat-full/vheat3d/modules/vheat3d_migrated.py", line 181, in forward
+    return self._forward(x, mask, freq_embed)
+  File "/home/zxy/3dvheat-full/vheat3d/modules/vheat3d_migrated.py", line 162, in _forward
+    x = x + self.drop_path(self.op(self.norm1(x), mask, freq_embed))
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/zxy/3dvheat-full/vheat3d/modules/heat_conduction.py", line 208, in forward
+    x_freq = self.dct3d(x, mask)
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/zxy/3dvheat-full/vheat3d/operators/dct3d.py", line 124, in forward
+    return DCT3DFunction.apply(x, mask, self.config)
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/site-packages/torch/autograd/function.py", line 506, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+  File "/home/zxy/3dvheat-full/vheat3d/operators/dct3d.py", line 70, in forward
+    out = _apply_dct_1d(x_m, 2, WD)
+  File "/home/zxy/3dvheat-full/vheat3d/operators/dct3d.py", line 29, in _apply_dct_1d
+    return result.contiguous()
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 GiB (GPU 0; 15.55 GiB total capacity; 12.18 GiB already allocated; 1.48 GiB free; 13.21 GiB reserved in total by PyTorch) If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.  See documentation for Memory Management and PYTORCH_CUDA_ALLOC_CONF
+✓ CUDA Tiles 加速算子已加载
+bs=1: median=54.14 ms per_sample=54.14 ms peak=1187 MB
+bs=8: median=538.58 ms per_sample=67.32 ms peak=5796 MB
+=== small done rc=1 (2026-09-19 22:04:07) ===

@@ -1,0 +1,5 @@
+✓ CUDA Tiles 加速算子已加载
+heat: within-R^2=0.312 (n=8) gains=[15.112, 8.015, 2.035, 1.357, 0.836, 0.701]
+none: within-R^2=0.307 (n=8) gains=[9.358, 5.171, 1.068, 0.475, 0.282, 0.262]
+pooled N=16 Pearson r=0.491 R^2=0.241
+[OK] wrote experiments/results/d2_mechanism_32.json

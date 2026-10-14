@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>3D Sigma调试</title>
+    <style>
+        body { margin: 0; background: #000; color: #fff; font-family: sans-serif; }
+        #info { position: absolute; top: 10px; left: 10px; z-index: 100; background: rgba(0,0,0,0.8); padding: 10px; }
+        #canvas3d { width: 100vw; height: 100vh; display: block; }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h3>Sigma 3D 调试</h3>
+        <p id="status">加载中...</p>
+        <p>鼠标左键拖拽旋转 | 滚轮缩放</p>
+    </div>
+    <canvas id="canvas3d"></canvas>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+    document.getElementById('status').textContent = 'THREE.js: ' + (typeof THREE !== 'undefined' ? '已加载' : '未加载');
+    
+    const SAMPLES = SAMPLE_DATA_PLACEHOLDER;
+    
+    let scene, camera, renderer;
+    
+    function init() {
+        try {
+            const canvas = document.getElementById('canvas3d');
+            
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a1a2e);
+            
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+            camera.position.set(2, 1.5, 2);
+            camera.lookAt(0, 0, 0);
+            
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            
+            // 添加光源
+            scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+            const light = new THREE.DirectionalLight(0xffffff, 0.8);
+            light.position.set(5, 10, 7);
+            scene.add(light);
+            
+            // 添加坐标轴
+            const axes = new THREE.AxesHelper(1);
+            scene.add(axes);
+            
+            // 添加网格
+            const grid = new THREE.GridHelper(2, 10, 0x444488, 0x222244);
+            scene.add(grid);
+            
+            document.getElementById('status').textContent = '场景初始化完成 | 样本数: ' + SAMPLES.length;
+            
+            loadSample(0);
+            setupMouseControls(canvas);
+            animate();
+            
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth/window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+            
+        } catch(e) {
+            document.getElementById('status').textContent = '错误: ' + e.message;
+        }
+    }
+    
+    function loadSample(idx) {
+        // 清除旧对象
+        while(scene.children.length > 3) {
+            scene.remove(scene.children[scene.children.length-1]);
+        }
+        
+        const s = SAMPLES[idx];
+        const pts = s.points;
+        
+        document.getElementById('status').textContent = '加载: ' + s.class + ' | 点数: ' + pts.length;
+        
+        // 创建点云 - 使用更大的点
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(pts.length * 3);
+        
+        for(let i = 0; i < pts.length; i++) {
+            positions[i*3] = pts[i][0];
+            positions[i*3+1] = pts[i][1];
+            positions[i*3+2] = pts[i][2];
+        }
+        
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        
+        const material = new THREE.PointsMaterial({
+            color: 0xff4444,
+            size: 0.05,
+            sizeAttenuation: true
+        });
+        
+        const points = new THREE.Points(geometry, material);
+        scene.add(points);
+        
+        // 添加包围盒线框
+        geometry.computeBoundingBox();
+        const box = new THREE.BoxHelper(points, 0x00ff00);
+        scene.add(box);
+        
+        // 创建高斯场（简化版）
+        createGaussianField(pts);
+    }
+    
+    function createGaussianField(pts) {
+        const sigma = 0.1;
+        const N = 16;
+        const cellSize = 2.0 / N;
+        const offset = -1.0;
+        
+        const group = new THREE.Group();
+        
+        // 归一化点云
+        let mn = [Infinity, Infinity, Infinity];
+        let mx = [-Infinity, -Infinity, -Infinity];
+        pts.forEach(p => {
+            for(let i=0; i<3; i++) {
+                mn[i] = Math.min(mn[i], p[i]);
+                mx[i] = Math.max(mx[i], p[i]);
+            }
+        });
+        
+        for(let z=0; z<N; z++) {
+            for(let y=0; y<N; y++) {
+                for(let x=0; x<N; x++) {
+                    const vx = offset + (x+0.5)*cellSize;
+                    const vy = offset + (y+0.5)*cellSize;
+                    const vz = offset + (z+0.5)*cellSize;
+                    
+                    let minD = Infinity;
+                    for(const p of pts) {
+                        const dx = vx-p[0], dy = vy-p[1], dz = vz-p[2];
+                        const d = Math.sqrt(dx*dx+dy*dy+dz*dz);
+                        if(d < minD) minD = d;
+                    }
+                    
+                    const val = Math.exp(-(minD*minD)/(2*sigma*sigma));
+                    
+                    if(val > 0.1) {
+                        const geo = new THREE.BoxGeometry(cellSize*0.7, cellSize*0.7, cellSize*0.7);
+                        const hue = (1-val) * 0.7;
+                        const color = new THREE.Color().setHSL(hue, 1, 0.5);
+                        const mat = new THREE.MeshBasicMaterial({
+                            color: color,
+                            transparent: true,
+                            opacity: 0.3 + val * 0.4
+                        });
+                        const cube = new THREE.Mesh(geo, mat);
+                        cube.position.set(vx, vy, vz);
+                        group.add(cube);
+                    }
+                }
+            }
+        }
+        
+        scene.add(group);
+        document.getElementById('status').textContent += ' | 高斯场体素: ' + group.children.length;
+    }
+    
+    function setupMouseControls(canvas) {
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+        
+        canvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            previousMousePosition = { x: e.clientX, y: e.clientY };
+        });
+        
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            
+            const deltaMove = {
+                x: e.clientX - previousMousePosition.x,
+                y: e.clientY - previousMousePosition.y
+            };
+            
+            const rotationSpeed = 0.005;
+            
+            // 旋转相机
+            const offset = new THREE.Vector3();
+            offset.copy(camera.position).sub(camera.target);
+            
+            // 水平旋转
+            const spherical = new THREE.Spherical();
+            spherical.setFromVector3(offset);
+            spherical.theta -= deltaMove.x * rotationSpeed;
+            
+            // 垂直旋转
+            spherical.phi -= deltaMove.y * rotationSpeed;
+            spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, spherical.phi));
+            
+            offset.setFromSpherical(spherical);
+            camera.position.copy(camera.target).add(offset);
+            camera.lookAt(camera.target);
+            
+            previousMousePosition = { x: e.clientX, y: e.clientY };
+        });
+        
+        canvas.addEventListener('mouseup', () => isDragging = false);
+        canvas.addEventListener('mouseleave', () => isDragging = false);
+        
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const zoomSpeed = 0.1;
+            const direction = new THREE.Vector3();
+            direction.subVectors(camera.position, camera.target).normalize();
+            
+            if (e.deltaY > 0) {
+                camera.position.add(direction.multiplyScalar(zoomSpeed));
+            } else {
+                camera.position.sub(direction.multiplyScalar(zoomSpeed));
+            }
+        }, { passive: false });
+    }
+    
+    function animate() {
+        requestAnimationFrame(animate);
+        renderer.render(scene, camera);
+    }
+    
+    init();
+    </script>
+</body>
+</html>

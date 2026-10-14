@@ -1,0 +1,150 @@
+{
+  "entries": [
+    {
+      "id": "pilot-local-sigma005",
+      "claim": "perturbation pipeline works end-to-end on the local checkpoint",
+      "script": "experiments/run_pilot.sh",
+      "command": "bash experiments/run_pilot.sh",
+      "outputs": [
+        "experiments/results/pilot_local_sigma005.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "efficiency-small-32",
+      "claim": "params/latency/memory of the main config",
+      "script": "experiments/efficiency/measure_efficiency.py",
+      "command": "python -m experiments.efficiency.measure_efficiency --grid 32 --backbone small --out experiments/results/efficiency_small_grid32.json",
+      "outputs": [
+        "experiments/results/efficiency_small_grid32.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "mn40c-main",
+      "claim": "ModelNet40-C ER of the paper config",
+      "script": "experiments/eval_modelnet40c.py",
+      "command": "python -m experiments.eval_modelnet40c --ckpt <remote-ckpt> --index experiments/data/mn40c_index.json --labels <test-labels.npy> --out experiments/results/mn40c_main.json",
+      "outputs": [
+        "experiments/results/mn40c_main.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "transfer-main",
+      "claim": "layer-level spectral transfer vs analytical decay",
+      "script": "experiments/spectral/analyze_transfer.py",
+      "command": "python -m experiments.spectral.analyze_transfer --ckpt <remote-ckpt> --out experiments/results/transfer_main.json",
+      "outputs": [
+        "experiments/results/transfer_main.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "d3-sigma-dose",
+      "claim": "sigma (input low-pass strength) is a monotone robustness lever; sigma=0.2 dominates",
+      "script": "experiments/run_t3_eval.sh",
+      "command": "bash experiments/run_t3_eval.sh && python -m experiments.report.compare_sigma --out experiments/results/d3_trend.json",
+      "outputs": [
+        "experiments/results/d3_sigma0.05.json",
+        "experiments/results/d3_sigma0.2.json",
+        "experiments/results/d3_trend.json"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "axes2-rotation-outlier",
+      "claim": "heat diffusion gives no robustness gain on rotation/outlier axes; none is consistently better",
+      "script": "experiments/run_axes2.sh",
+      "command": "bash experiments/run_axes2.sh",
+      "outputs": [
+        "experiments/results/e4_axes2_baseline.json",
+        "experiments/results/e4_axes2_none.json",
+        "experiments/results/e4_axes2_ideal.json",
+        "experiments/results/e4_axes2_steps2.json",
+        "experiments/results/e4_axes2_sharp050.json",
+        "experiments/results/e4_axes2_sharp200.json",
+        "experiments/results/e4_axes2_sharp400.json"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "spectral-filter-tradeoff",
+      "claim": "test-time DCT low-pass trades clean accuracy for high-severity robustness (zero retrain)",
+      "script": "experiments/run_spectral_filter_sweep.sh",
+      "command": "RS=\"0.2 0.3 0.35 0.4 0.45 0.5 1.0\" bash experiments/run_spectral_filter_sweep.sh",
+      "outputs": [
+        "experiments/results/spectral_filter_R0.2.json",
+        "experiments/results/spectral_filter_R0.3.json",
+        "experiments/results/spectral_filter_R0.35.json",
+        "experiments/results/spectral_filter_R0.4.json",
+        "experiments/results/spectral_filter_R0.45.json",
+        "experiments/results/spectral_filter_R0.5.json",
+        "experiments/results/spectral_filter_R1.0.json"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "dctaug-robustness",
+      "claim": "DCT-domain training augmentation improves clean accuracy AND robustness across all axes (3 seeds)",
+      "script": "experiments/run_dctaug.sh",
+      "command": "bash experiments/run_dctaug.sh && bash experiments/run_dctaug_evals.sh",
+      "outputs": [
+        "experiments/results/e5_dctaug_s0.json",
+        "experiments/results/e5_dctaug_s1.json",
+        "experiments/results/e5_dctaug_s2.json"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "d4-convergence-variance",
+      "claim": "pre-registered convergence (E95/E73) and variance (Welch) gates for heat vs none/ideal/static_alpha",
+      "script": "experiments/run_d4.sh",
+      "command": "bash experiments/run_d4.sh",
+      "outputs": [
+        "experiments/results/d4_convergence.json",
+        "experiments/results/d4_variance.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "heat32-pair",
+      "claim": "at 32^3 the heat operator improves clean and info-loss/broadband robustness (16^3 conclusion was resolution-limited); rotation slightly worse",
+      "script": "experiments/run_32_pair.sh",
+      "command": "bash experiments/run_32_pair.sh && bash experiments/eval_32_pair.sh",
+      "outputs": [
+        "experiments/results/e7_32_heat.json",
+        "experiments/results/e7_32_none.json"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "dctaug-sigma02",
+      "claim": "DCTAug x sigma=0.2 is best overall: clean 79.1, robustness up to +20pp over baseline",
+      "script": "experiments/run_dctaug_suite.sh",
+      "command": "bash experiments/run_dctaug_suite.sh && bash experiments/run_dctaug_suite_eval.sh",
+      "outputs": [
+        "experiments/results/e5_baseline_s1.json",
+        "experiments/results/e5_baseline_s2.json",
+        "experiments/results/e5_dctaug_s02_s0.json",
+        "experiments/results/e5_dctaug_s02_s1.json",
+        "experiments/results/e5_dctaug_s02_s2.json"
+      ],
+      "status": "done"
+    },
+    {
+      "id": "efficiency-matrix",
+      "claim": "latency/memory/FLOPs across tiny/small x 16/32 (64^3 bs>=32 OOM on 16GB)",
+      "script": "experiments/run_efficiency_matrix.sh",
+      "command": "bash experiments/run_efficiency_matrix.sh",
+      "outputs": [
+        "experiments/results/efficiency_tiny_g16.json",
+        "experiments/results/efficiency_tiny_g32.json",
+        "experiments/results/efficiency_small_g16.json",
+        "experiments/results/efficiency_small_g32.json",
+        "experiments/results/flops_matrix.json"
+      ],
+      "status": "done"
+    }
+  ]
+}

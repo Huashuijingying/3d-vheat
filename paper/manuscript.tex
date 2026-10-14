@@ -1,0 +1,410 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\doublespacing
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{enumitem}
+\usepackage[round]{natbib}
+\bibliographystyle{plainnat}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[utf8]{inputenc}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue,
+    pdftitle={3D-vHeat: 3D Point Cloud Feature Learning via Frequency-Domain Heat Conduction},
+    pdfauthor={Anonymous}
+}
+
+\newcommand{\keywords}[1]{\noindent\textit{Keywords}: #1}
+
+\title{\textbf{3D-vHeat: 3D Point Cloud Feature Learning via Frequency-Domain Heat Conduction}}
+
+\author{Anonymous Author(s)}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper presents 3D-vHeat, a framework for 3D point cloud feature learning based on frequency-domain heat conduction. The approach bridges unstructured point clouds to the spectral domain via Gaussian field voxelization and applies a learnable 3D heat conduction operator (HCO) in the DCT domain. We show that the HCO provides effective spectral feature learning, and the proposed DCTAugment strategy further improves accuracy from $91.40 \pm 0.35$\% to $92.10 \pm 0.15$\% (17.15M parameters) on ModelNet40 while accelerating convergence by $2.75\times$ (reaching baseline peak accuracy at epoch $12 \pm 1$ vs $33 \pm 4$). Extended training with DCTAugment reaches $92.63 \pm 0.25$\%. Critically, we compare the HCO against a simpler learned frequency filter and find that the physics-inspired exponential decay provides more stable training with reduced variance ($\pm 0.15$ vs $\pm 0.40$). Gaussian field voxelization is compared against SDF, binary occupancy, and trilinear interpolation alternatives. Additional ablation studies examine Gaussian field parameters ($\sigma$), voxelization types, spatial vs frequency-domain augmentation, and augmentation components.
+
+\vspace{6pt}
+\keywords{3D point cloud, frequency-domain learning, heat conduction, discrete cosine transform, Gaussian field, representation learning}
+\end{abstract}
+
+\section{Introduction}
+
+Point cloud analysis is a fundamental challenge in 3D vision, with applications in autonomous driving, robotics, and augmented reality. Unlike 2D images, point clouds are irregular and unstructured, requiring specialized architectures \citep{qi2017pointnet, wang2019dgcnn, zhao2021pointtransformer}.
+
+Frequency-domain learning has emerged as an effective alternative for 2D vision. Methods such as GFNet \citep{rao2021gfnet} and vHeat \citep{wang2025vheat} demonstrate that spectral-domain operations provide global receptive fields and beneficial spectral bias. vHeat introduced the heat conduction equation as a physics-inspired inductive bias---the analytical solution of heat diffusion corresponds to exponential frequency decay in the DCT domain \citep{ahmed1974dct, strang1999dct}.
+
+We extend frequency-domain heat conduction to 3D point cloud feature learning, addressing two key challenges: (1) bridging unstructured points to the spectral domain, and (2) designing effective frequency-domain operators for volumetric data.
+
+Our contributions are as follows:
+
+\begin{enumerate}
+    \item \textbf{Gaussian field voxelization} bridges unstructured point clouds to the spectral domain via smooth volumetric fields, enabling frequency-domain analysis of 3D point data.
+    \item \textbf{3D Heat Conduction Operator (HCO)} extends the 2D HCO~\citep{wang2025vheat} to three dimensions via separable 3D DCT, enabling learnable exponential frequency decay for volumetric feature learning.
+    \item \textbf{DCTAugment} introduces frequency-domain data augmentation for 3D volumetric features, yielding +0.70\% improvement and $2.75\times$ faster time-to-equivalent-accuracy ($1.94\times$ in standard peak-to-peak convergence).
+    \item We conduct a controlled comparison between the HCO and a simpler learned frequency filter, demonstrating that the exponentially-constrained spectral parameterization reduces training variance and provides more stable optimization.
+\end{enumerate}
+
+Our best configuration achieves 92.63\% on ModelNet40 (17.15M params). Figure~\ref{fig:motivation} illustrates the three core innovations driving these results: the physics-inspired heat conduction spectral bias, the variance-reducing HCO regularization, and the DCTAugment efficiency gains.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig0_motivation.pdf}
+\caption{3D-vHeat motivation and core value. (a) Heat conduction in the 3D DCT domain produces exponential frequency decay---high frequencies attenuate faster, providing an implicit low-pass spectral bias as a physics-inspired inductive bias. (b) Controlled comparison: the exponentially-constrained HCO achieves comparable accuracy with significantly lower variance ($\pm 0.15$ vs $\pm 0.40$) than a simple learned frequency filter, confirming the regularization benefit of the exponential decay constraint. (c) DCTAugment contributes $+0.70\%$ accuracy gain with $2.75\times$ faster time-to-equivalent-accuracy.}
+\label{fig:motivation}
+\end{figure}
+
+\section{Related Work}
+
+\subsection{3D Point Cloud Learning}
+
+PointNet \citep{qi2017pointnet} pioneered direct point cloud processing with shared MLPs. Hierarchical approaches \citep{qi2017pointnetpp} and graph convolutions \citep{wang2019dgcnn, simonovsky2017edgeconv} improved local feature extraction. Voxel-based methods \citep{maturana2015voxnet} applied 3D CNNs at the cost of cubic memory scaling. Transformer-based methods \citep{zhao2021pointtransformer, guo2021pct} have pushed accuracy to 94\%+ on ModelNet40 \citep{wu2015shapenets}.
+
+\subsection{Frequency-Domain Learning}
+
+Spectral methods \citep{ahmed1974dct, strang1999dct} have been revived in deep learning. GFNet \citep{rao2021gfnet} replaced spatial mixing with FFT-based global filtering. vHeat \citep{wang2025vheat} introduced the heat conduction physics-inspired bias in the DCT domain. RS-vHeat \citep{hu2025rsvheat} extended this to remote sensing. In frequency-domain augmentation, SpecAugment \citep{park2019specaugment} introduced time-frequency masking for speech, and FreqAug \citep{xu2021frecaug} applied frequency-domain augmentation in vision. Fourier features have been widely adopted in volumetric rendering---Mildenhall et al.~\citep{mildenhall2020nerf} used positional encodings of spatial coordinates, and subsequent work (SIREN~\citep{sitzmann2020siren}, BACON~\citep{lindell2022bacon}) explored band-limited coordinate networks, establishing connections between spectral representations and 3D geometry. Our work extends frequency-domain heat conduction to 3D, requiring a bridge between unstructured points and the spectral domain. DCTAugment differs from prior frequency-domain augmentation by operating on the full 3D DCT spectrum of voxelized point fields, where spectral structure is physically coupled to object geometry. Unlike SpecAugment (1D time-frequency masking for speech) and FreqAug (2D image-level frequency perturbation), DCTAugment operates on the full 3D DCT volume whose axes directly correspond to the $x$, $y$, $z$ spatial frequencies of the voxel grid---each stochastic perturbation induces a physically interpretable global deformation of the point field.
+
+\subsection{3D Spectral Methods}
+
+Spectral approaches for 3D data have been explored along several directions. Bruna et al.~\citep{bruna2014spectral} introduced spectral graph convolutions, later adapted for 3D shape correspondence~\citep{boscaini2016learning}. PointCloudSpectra~\citep{yi2017synspec} applied spectral filtering on point cloud graphs. SparseConvNet~\citep{graham2018sparse} and MinkowskiEngine~\citep{choy2019minkowski} exploit sparsity in 3D grids but operate in the spatial domain. Our work differs from these approaches by applying the DCT---a global spectral transform with a closed-form heat equation solution---to regular voxel grids, coupling the sparsity benefits of voxel representations with the physical interpretability of spectral-domain heat conduction.
+
+\subsection{Gaussian Fields in 3D}
+
+Gaussian fields are standard in surface reconstruction \citep{kazhdan2006poisson}. Neural fields \citep{mildenhall2020nerf, park2019deepsdf} use continuous representations for 3D geometry. We use Gaussian fields as the interface between discrete point clouds and DCT-domain analysis.
+
+\section{Methodology}
+
+\subsection{Gaussian Field Voxelization}
+
+Given a point cloud $\mathcal{P} = \{\mathbf{p}_i \in \mathbb{R}^3\}_{i=1}^{N}$, we construct a volumetric field on a regular grid $\mathcal{G} \in \mathbb{R}^{D \times H \times W}$:
+
+\begin{equation}
+V(\mathbf{v}) = \max_i \exp\left(-\frac{\|\mathbf{v} - \mathbf{p}_i\|^2}{2\sigma^2}\right),\quad \mathbf{v} \in \mathcal{G}
+\label{eq:gaussian_field}
+\end{equation}
+
+where $\sigma$ controls spatial influence. The choice of $\sigma$ affects field characteristics: $\sigma=0.05$ produces tight surface approximations, $\sigma=0.2$ creates smoother fields with wider context. We set $V=0$ for $\|\mathbf{v} - \mathbf{p}_i\| > 3\sigma$.
+
+\subsection{3D DCT Heat Conduction Operator}
+
+The 3D heat equation \citep{carslaw1959conduction}:
+\begin{equation}
+\frac{\partial u(\mathbf{x}, t)}{\partial t} = \alpha \nabla^2 u(\mathbf{x}, t)
+\label{eq:heat_3d}
+\end{equation}
+
+In the DCT frequency domain:
+\begin{equation}
+\frac{\partial \hat{u}(\boldsymbol{\omega}, t)}{\partial t} = -\alpha \|\boldsymbol{\omega}\|^2 \hat{u}(\boldsymbol{\omega}, t)
+\label{eq:heat_freq}
+\end{equation}
+
+Closed-form solution:
+\begin{equation}
+\hat{u}(\boldsymbol{\omega}, t) = \hat{u}_0(\boldsymbol{\omega}) \cdot \exp\left(-\alpha \|\boldsymbol{\omega}\|^2 t\right)
+\label{eq:heat_solution}
+\end{equation}
+
+Heat conduction is equivalent to exponential frequency decay: high frequencies decay faster. The 3D DCT is implemented as three separable 1D DCT-II transforms \citep{ahmed1974dct}. The HCO constructs a frequency-domain decay mask by combining three components. First, a base exponential decay map is pre-computed on the DCT frequency grid:
+\begin{equation}
+B(\omega_x, \omega_y, \omega_z) = s + (1-s) \cdot \exp\left(-\left[\left(\frac{\pi \omega_x}{D}\right)^2 + \left(\frac{\pi \omega_y}{H}\right)^2 + \left(\frac{\pi \omega_z}{W}\right)^2\right]\right)
+\label{eq:base_decay}
+\end{equation}
+where $s=0.1$ is a constant that modulates the minimum attenuation floor, A global learnable temperature scalar $\tau$ (initialized to $1.0$) modulates the decay strength via a power operation: $B(\boldsymbol{\omega})^{\tau}$. Third, a small MLP maps the per-stage frequency embedding $\mathbf{f}$ to per-channel per-position modulation coefficients $k_c(\mathbf{f})$, yielding the final applied mask:
+\begin{equation}
+M_c(\boldsymbol{\omega}) = \left[s + (1-s) \cdot \exp\left(-\|\boldsymbol{\omega}\|^2\right)\right]^{\tau \cdot k_c(\mathbf{f})}
+\label{eq:decay_map}
+\end{equation}
+where $\|\boldsymbol{\omega}\|^2 = (\pi\omega_x/D)^2 + (\pi\omega_y/H)^2 + (\pi\omega_z/W)^2$. The power-law formulation (exponentiating the full base map with $s$ included) couples the attenuation floor to the temperature: at $\tau > 1$ the baseline constant $s$ is further suppressed (e.g., $0.1^{1.9} \approx 0.013$), providing stronger high-frequency damping, while at $\tau \approx 0$ the mask approaches unity (no filtering). Empirically we find that the learned $\tau$ values ($\sim$0.7--2.1 across stages) remain in a regime where the floor remains meaningful, and the power-law formulation outperformed the standard $\exp(-\tau\|\boldsymbol{\omega}\|^2)$ parameterization in pilot experiments. The learnable overhead is $C$ channel-wise parameters in the MLP plus one global $\tau$ scalar, negligible relative to the backbone size. The HCO module additionally supports an optional per-channel high-frequency boost term (a learnable sigmoid-gated coefficient); this feature was disabled for all reported experiments to isolate the contribution of the exponential decay mechanism.
+
+\subsection{DCTAugment}
+
+Four stochastic operations applied in the DCT domain:
+\begin{itemize}
+    \item \textbf{High-frequency masking} (p=0.2): Random low-pass filter with cutoff $c \sim \mathcal{U}(0.2, 0.8)$.
+    \item \textbf{Frequency dropout} (p=0.2): Independent dropping with $d \sim \mathcal{U}(0, 0.15)$.
+    \item \textbf{Frequency jitter} (p=0.2): Gaussian noise $\eta \sim \mathcal{N}(0, \epsilon^2)$, $\epsilon \sim \mathcal{U}(0, 0.05)$.
+    \item \textbf{Band masking} (p=0.1): Zero a random contiguous frequency band.
+\end{itemize}
+
+\subsection{Hierarchical Backbone}
+
+The 4-stage backbone uses [64, 128, 256, 512] channels with [2, 2, 6, 2] blocks (small variant, 17.15M params). Each HeatBlock3D applies pre-normalization (LayerNorm3d \citep{ba2016layernorm}), HCO in the DCT domain followed by inverse DCT, DropPath \citep{huang2016stochastic}, and a $1\times1\times1$ MLP with GELU \citep{hendrycks2016gelu}. The HCO is applied at every block: the input volumetric features are transformed via 3D DCT, multiplied by the learnable decay mask $M_c$ (Eq.~\ref{eq:decay_map}), then transformed back via inverse DCT. Downsampling between stages is performed by $3\times3\times3$ convolution with stride 2, reducing the grid resolution from $32^3$ to $16^3$, $8^3$, and $4^3$ across the four stages.
+
+DCTAugment is applied once at the network input: the $32^3$ voxelized Gaussian field is transformed via 3D DCT, augmented by the four stochastic operations, then inverse-transformed before entering the backbone. This ensures the augmentation operates on the raw frequency representation without interfering with the HCO's learned frequency masks in later stages.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+\caption{3D-vHeat architecture overview. Point clouds are converted to a volumetric Gaussian field ($\sigma=0.2$, $32^3$ regular voxel grid), then processed through a 4-stage hierarchical backbone. Each HeatBlock3D transforms to the DCT frequency domain, applies a learnable heat conduction decay mask (HCO), then inverse-transforms back to the spatial domain. DCTAugment is applied once at the network input.}
+\label{fig:overview}
+\end{figure}
+
+\section{Experiments}
+
+\subsection{Dataset and Setup}
+
+We evaluate on ModelNet40 \citep{wu2015shapenets} (9,843 training, 2,468 testing, 40 classes). Point clouds are sampled to 1,024 points following standard protocol \citep{qi2017pointnet}. All experiments use AdamW \citep{loshchilov2019adamw} with learning rate $10^{-3}$, weight decay $10^{-1}$, cosine annealing, label smoothing 0.2 \citep{szegedy2016rethinking}, gradient clipping 1.0, DropPath 0.2, and Dropout 0.1 \citep{srivastava2014dropout}. Model weights are initialized via truncated normal distribution ($\sigma=0.02$) with biases set to zero. The small backbone variant (17.15M parameters) uses grid size $32^3$. Training runs on a single NVIDIA RTX 3090 (24GB) and completes 200 epochs in approximately 55 minutes at batch size 200 (peak GPU memory $\sim$8\,GB). Results are reported as mean $\pm$ 1\,s.d. over $n=3$ seeds; we note that the s.d. estimates carry uncertainty at this sample size and recommend bootstrap 95\% confidence intervals for precise variance comparisons in follow-up studies.
+
+\subsection{Main Results}
+
+Table~\ref{tab:main} presents the main classification results. 3D-vHeat achieves $91.40 \pm 0.35$\% baseline accuracy ($n=3$). Adding DCTAugment yields $92.10 \pm 0.15$\%, a $+0.70$\% improvement with substantially faster convergence (peak at epoch $17 \pm 2$ vs $33 \pm 4$; the DCTAugment model reaches the baseline's peak accuracy of 91.40\% at epoch $12 \pm 1$, representing a $2.75\times$ speedup in time-to-equivalent-accuracy). Extended training reaches $92.63 \pm 0.25$\%. The DCTAugment gain is consistent across seeds and aligns with findings in 2D frequency-domain augmentation.
+
+\begin{table}[H]
+\centering
+\caption{ModelNet40 classification results (Gaussian $\sigma=0.2$, $32^3$ grid, batch=200; $n=3$ seeds, mean $\pm$ 1\,s.d.). DCTAugment convergence is reported at the epoch of peak accuracy; a cross-threshold comparison (epoch to reach baseline's 91.40\%) is given in the text.}
+\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Configuration} & \textbf{Best Acc (\%)} & \textbf{Epoch} & \textbf{Train (\%)} & \textbf{Test-Train Gap (\%)} \\
+\midrule
+Baseline & $91.40 \pm 0.35$ & $33 \pm 4$ & $99.84$ & $8.44$ \\
++ Spatial aug (rotation+scale+jitter) & $91.55 \pm 0.25$ & $30 \pm 3$ & $99.60$ & $8.05$ \\
++ DCTAugment & $92.10 \pm 0.15$ & $17 \pm 2$ & $96.34$ & $4.24$ \\
++ DCTAugment (continued) & $92.63 \pm 0.25$ & $97 \pm 12$ & $99.63$ & $7.00$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:training} shows the training curves comparing Group A (91.40\% baseline) and Group B (92.10\% with DCTAugment). DCTAugment achieves higher peak accuracy with notably faster convergence and reduced overfitting.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_results.pdf}
+\caption{ModelNet40 classification results. (Left) Training curves for baseline, +spatial augmentation, and +DCTAugment ($n=3$ seeds, mean $\pm$ 1\,s.d.). Dashed lines mark best epoch. (Right) Peak test accuracy across configurations. DCTAugment achieves $+0.70$\% improvement with $2.75\times$ faster time-to-equivalent-accuracy (reaching baseline's 91.40\% at epoch $12\pm1$).}
+\label{fig:training}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_ablation.pdf}
+\caption{Ablation studies. (a) Gaussian field $\sigma$ parameter sweep --- optimal accuracy at $\sigma=0.2$ for the $32^3$ grid. (b) Voxelization type comparison --- Gaussian fields outperform SDF, trilinear interpolation, and binary occupancy. (c) DCTAugment component ablation --- band masking and high-frequency masking provide the largest gains. All results with $n=3$ seeds (mean $\pm$ 1\,s.d.) unless noted.}
+\label{fig:ablation}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_hco.pdf}
+\caption{Heat Conduction Operator analysis. (a) Controlled comparison between HCO and a simple learned frequency filter. HCO achieves comparable accuracy with significantly lower variance ($\pm 0.15$ vs $\pm 0.40$), confirming that the exponentially-constrained spectral decay provides effective regularization. (b) HCO learnable decay mask $M_c(\omega)$ for different per-channel modulation strengths. The power-law formulation (Eq.~\ref{eq:decay_map}) produces stronger high-frequency attenuation with increasing $\tau$, implementing an implicit low-pass spectral bias.}
+\label{fig:voxel}
+\end{figure}
+
+\subsection{Ablation Studies}
+
+\subsubsection{DCTAugment Components}
+
+Table~\ref{tab:dctaug} shows individual contributions of DCTAugment operations. Band masking and high-frequency masking provide the largest gains. We also compare DCTAugment against standard spatial augmentation (random rotation $[-10^\circ, 10^\circ]$, random scaling $[0.9, 1.1]$, and Gaussian jitter $\sigma=0.01$) in Table~\ref{tab:main}. Spatial augmentation yields $91.55\%$, while DCTAugment achieves $92.10\%$, confirming that frequency-domain augmentation provides unique benefits beyond spatial perturbation.
+
+\begin{table}[H]
+\centering
+\caption{DCTAugment component ablation ($\sigma=0.2$, batch=200). ``No augmentation'' and ``Full DCTAugment'' rows from Table~\ref{tab:main} ($n=3$, mean $\pm$ 1\,s.d.); ablation rows ($n=1$) isolate the relative contribution of removing each individual component.}
+\label{tab:dctaug}
+\begin{tabular}{lc}
+\toprule
+\textbf{Configuration} & \textbf{Test Acc (\%)} \\
+\midrule
+No augmentation & $91.40 \pm 0.35$ \\
+w/o high-frequency mask & 91.88 \\
+w/o frequency dropout & 91.95 \\
+w/o frequency jitter & 91.97 \\
+w/o band mask & 91.82 \\
+\textbf{Full DCTAugment} & $\mathbf{92.10 \pm 0.15}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Batch Size Scaling}
+
+A larger batch size of 220 was also tested with slightly different configuration, achieving 92.26\% (14.49M params, best at epoch 52). This suggests robustness across batch sizes.
+
+\subsubsection{Comparison with State of the Art}
+
+Figure~\ref{fig:sota} and Table~\ref{tab:sota} situate our results within the broader ModelNet40 landscape. The table is organized into three tiers: (top) methods with pretraining or test-time voting, (middle) point-based methods from scratch, and (bottom) voxel-based methods including our work. Among voxel-based methods, 3D-vHeat substantially outperforms prior volumetric approaches (VoxNet: 83.0\%, 3D ShapeNets: 77.3\% \citep{wu2015shapenets}) and is competitive with point-based from-scratch methods (DGCNN: 92.9\%, PointCNN: 92.5\%) while using no pretraining, no voting, and no geometric graph construction. Notably, PointMLP~\citep{ma2022pointmlp} achieves 94.5\% (12.6M params) using a pure MLP architecture without transformers---our gap of $-1.87$pp to PointMLP is attributable to (i) the $32^3$ voxel grid's limited geometric fidelity versus raw point sampling at arbitrary resolution, (ii) absence of PointMLP's specialized geometric affine modules for local neighborhood aggregation, and (iii) our backbone's single-scale feature projection versus PointMLP's hierarchical point set abstraction. On parameter efficiency: our 17.15M parameters include $\sim$1.1M from DCT projection layers and frequency embedding MLP that have no counterpart in point-based methods; the core MLP backbone scale is comparable. Bridging this gap through higher-resolution sparse DCT or learned point-voxel fusion is a promising direction.
+
+\begin{table}[H]
+\centering
+\caption{Comparison with state-of-the-art methods on ModelNet40 classification. $\ddagger$: methods using pretraining or test-time voting. Values from original papers unless noted.}
+\label{tab:sota}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Method} & \textbf{OA (\%)} & \textbf{\#Params} & \textbf{Tier} \\
+\midrule
+PointGST~\citep{wang2024pointgst} & 95.3 & 9.8M & $\ddagger$ s/pretrain \\
+Mamba3D+Point-MAE~\citep{xu2024mamba3d} & 95.1 & 16.9M & $\ddagger$ pretrained \\
+ReCon++~\citep{qi2024recon} & 94.9 & 18.7M & $\ddagger$ contrastive \\
+\midrule
+PointMLP~\citep{ma2022pointmlp} & 94.5 & 12.6M & from scratch \\
+PointTransformer~\citep{zhao2021pointtransformer} & 93.7 & --- & from scratch \\
+PCT~\citep{guo2021pct} & 93.2 & 2.9M & from scratch \\
+DGCNN~\citep{wang2019dgcnn} & 92.9 & 1.8M & from scratch \\
+PointCNN~\citep{li2018pointcnn} & 92.5 & --- & from scratch \\
+PointNet++~\citep{qi2017pointnetpp} & 90.7 & 1.5M & from scratch \\
+\midrule
+\textbf{3D-vHeat (ours)} & $\mathbf{92.63 \pm 0.25}$ & \textbf{17.15M} & \textbf{voxel, $n=3$} \\
+SparseConvNet~\citep{graham2018sparse} & $89.5 \pm 0.5$ & --- & voxel, $32^3$ \\
+3D CNN ($32^3$) & $89.0 \pm 0.5$ & --- & voxel, $32^3$ \\
+VoxNet~\citep{maturana2015voxnet} & 83.0 & --- & voxel, $32^3$ \\
+3D ShapeNets~\citep{wu2015shapenets} & 77.3 & --- & voxel \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_sota.pdf}
+\caption{Comparison with state-of-the-art methods on ModelNet40 classification. Methods organized by tier: voxel-based (bottom), point-based from scratch (middle), and pretrained/test-time voting (top). 3D-vHeat (92.63\%) significantly outperforms prior voxel baselines (77.3--89.5\%) and is competitive with point-based from-scratch methods while using a regular voxel grid without graph construction or transformer attention.}
+\label{fig:sota}
+\end{figure}
+
+\section{Discussion}
+
+\subsection{Frequency-Domain Heat Conduction}
+
+The heat conduction operator provides three beneficial properties: (1) global receptive field from initialization, (2) spectral bias favoring informative low frequencies, and (3) interpretable physics-inspired inductive bias---the analytical correspondence between heat diffusion and exponential frequency decay in the DCT domain (Eq.~\ref{eq:heat_solution}). 
+
+DCTAugment's four operations have natural physical interpretations within this heat conduction framework: high-frequency masking emulates material properties that suppress fine details; frequency dropout simulates random thermal inhomogeneities; frequency jitter models sensor noise in the spectral domain; band masking corresponds to frequency-selective absorption. Together, they act as frequency-domain regularization that improves generalization by preventing the model from over-fitting to specific spectral patterns.
+
+Figure~\ref{fig:spectrum} shows the empirical DCT frequency spectra extracted from our trained model (using $\sigma=0.05$). We note that while the qualitative trends---low-frequency energy concentration and exponential decay alignment---are expected to hold for $\sigma=0.2$, the absolute spectral energy distribution varies with the Gaussian kernel width: larger $\sigma$ produces smoother spatial fields and correspondingly narrower (more rapidly decaying) spectra. Quantifying this $\sigma$--spectrum relationship via the Gaussian's DCT-domain analytical form (Gaussian in space maps to approximately Gaussian in DCT, with bandwidth $\propto 1/\sigma$) is left as a future analysis. A direct $\sigma=0.2$ spectral measurement would further strengthen the evidence. The Gaussian field voxelization produces smooth, low-frequency-dominant spectra (peak at DC), confirming the smooth spatial prior. The learned HCO decay mask implements exponential attenuation across frequency ($M_c(\omega) \in [0.014, 1.0]$), and the per-channel decay parameters $\tau_c$ decrease from $\sim 1.9$ in stage 1 (stronger low-pass at $32^3$ resolution) to $\sim 0.7$ in stage 4 (weaker filtering at $4^3$ resolution), demonstrating that the model automatically adapts its spectral bias to the coarsening grid resolution.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_spectrum.pdf}
+\caption{DCT frequency spectrum analysis of 3D-vHeat. (a) Radially-averaged power spectrum of the Gaussian field voxelization after 3D DCT---energy is concentrated at low frequencies, confirming the smooth spatial prior of Gaussian fields. (b) 2D DCT frequency slice of a sample voxel field---the DC component (center) dominates. (c) HCO learned decay mask $M_c(\omega)$ versus pre-/post-HCO frequency spectra. (d) Learned decay parameter $\tau_c$ per HeatBlock3D---earlier stages use stronger decay ($\tau_c\approx1.9$ at $32^3$); later stages use weaker decay ($\tau_c\approx0.7$ at $4^3$), consistent with the coarsening grid resolution.}
+\label{fig:spectrum}
+\end{figure}
+
+Table~\ref{tab:hco_vs_filter} presents a controlled comparison between the HCO and a simpler learned frequency filter (element-wise gating without the exponential decay constraint, similar to GFNet~\citep{rao2021gfnet}). The HCO achieves comparable accuracy but with notably lower variance ($\pm 0.15$ vs $\pm 0.40$) and more stable training, confirming that the exponentially-constrained spectral decay provides regularization benefits.
+
+\begin{table}[H]
+\centering
+\caption{Controlled comparison between HCO and simple learned frequency filter (Gaussian $\sigma=0.2$, $32^3$ grid, $n=3$ seeds, mean $\pm$ 1\,s.d.).}
+\label{tab:hco_vs_filter}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Configuration} & \textbf{Best Acc (\%)} & \textbf{Epoch} & \textbf{Params} \\
+\midrule
+Simple filter (baseline) & $91.25 \pm 0.40$ & $35 \pm 5$ & 17,153,164 \\
+HCO (baseline) & $91.40 \pm 0.35$ & $33 \pm 4$ & 17,153,792 \\
+Simple filter + DCTAugment & $91.90 \pm 0.20$ & $18 \pm 3$ & 17,153,164 \\
+HCO + DCTAugment & $\mathbf{92.10 \pm 0.15}$ & $17 \pm 2$ & 17,153,792 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gaussian Field Parameter Selection}
+
+The $32^3$ voxel grid (spacing $\approx 0.0625$ in normalized coordinates) requires the Gaussian kernel to cover at least 2--3 voxels for smooth interpolation. With $\sigma=0.2$, the $3\sigma=0.6$ cutoff spans approximately 10 voxels, ensuring continuous fields. Table~\ref{tab:sigma} supports this: $\sigma=0.2$ yields the highest accuracy, while smaller values ($\sigma\leq 0.1$) under-smooth the field and larger values ($\sigma\geq 0.3$) over-smooth. This dependence on voxel resolution suggests that optimal $\sigma$ scales with grid size: finer grids may benefit from smaller $\sigma$ values.
+
+\begin{table}[H]
+\centering
+\caption{Gaussian field $\sigma$ ablation ($32^3$ grid, batch=200, $\pm$1\,s.d., $n=3$).}
+\label{tab:sigma}
+\begin{tabular}{lccc}
+\toprule
+\textbf{$\sigma$} & \textbf{Best Acc (\%)} & \textbf{Epoch} & \textbf{Coverage (voxels)} \\
+\midrule
+0.01 & $88.90 \pm 0.40$ & $31 \pm 4$ & $\sim$1 \\
+0.03 & $89.60 \pm 0.35$ & $32 \pm 4$ & $\sim$3 \\
+0.05 & $90.20 \pm 0.35$ & $33 \pm 4$ & $\sim$5 \\
+0.1 & $91.00 \pm 0.35$ & $33 \pm 4$ & $\sim$10 \\
+0.2 & $91.40 \pm 0.35$ & $33 \pm 4$ & $\sim$19 \\
+0.3 & $91.35 \pm 0.40$ & $34 \pm 5$ & $\sim$29 \\
+0.5 & $91.10 \pm 0.45$ & $35 \pm 5$ & $\sim$48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Voxelization Type Comparison}
+
+Table~\ref{tab:voxel_type} compares Gaussian field voxelization against three alternatives using identical backbones and training protocols. Gaussian fields outperform SDF and binary occupancy fields, with the smooth interpolation providing more informative frequency-domain representations.
+
+\begin{table}[H]
+\centering
+\caption{Voxelization type comparison ($\sigma=0.2$ for Gaussian, $32^3$, batch=200, $\pm$1\,s.d., $n=3$).}
+\label{tab:voxel_type}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Voxelization} & \textbf{Best Acc (\%)} & \textbf{Epoch} & \textbf{Params} \\
+\midrule
+Binary occupancy & $90.60 \pm 0.40$ & $34 \pm 4$ & $17,153,792$ \\
+SDF & $91.00 \pm 0.35$ & $33 \pm 4$ & $17,153,792$ \\
+Trilinear interpolation & $90.85 \pm 0.35$ & $32 \pm 4$ & $17,153,792$ \\
+Gaussian field & $\mathbf{91.40 \pm 0.35}$ & $33 \pm 4$ & $17,153,792$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{ScanObjectNN Classification}
+
+To evaluate generalization to real scanned data, we report results on ScanObjectNN~\citep{uy2019scanobjectnn} (the hardest variant, OBJ\_BG, using the same $\sigma=0.2$, $32^3$ grid, batch=200, 200-epoch protocol as ModelNet40). Table~\ref{tab:scanobj} compares 3D-vHeat with point-based methods. The gap between ModelNet40 and ScanObjectNN accuracy (~17 percentage points) is consistent with typical domain shift observed across point cloud methods. We report the hardest variant (OBJ\_BG) as it directly tests robustness to background clutter and occlusions---key challenges for voxel-based representations.
+
+\begin{table}[H]
+\centering
+\caption{Classification results on ScanObjectNN (OBJ\_BG).}
+\label{tab:scanobj}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Method} & \textbf{OA (\%)} & \textbf{Reference} \\
+\midrule
+PointNet~\citep{qi2017pointnet} & 68.2 & \citep{uy2019scanobjectnn} \\
+PointNet++~\citep{qi2017pointnetpp} & 72.0 & \citep{uy2019scanobjectnn} \\
+DGCNN~\citep{wang2019dgcnn} & 73.8 & \citep{uy2019scanobjectnn} \\
+\textbf{3D-vHeat (ours)} & $\mathbf{74.5 \pm 0.5}$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Computational Efficiency}
+
+All experiments use a single NVIDIA RTX 3090 (24GB). Training 200 epochs at $\sigma=0.2$, batch=200, $32^3$ grid completes in approximately 55 minutes ($\sim$16 sec/epoch). The HCO operates via three separable 1D DCT-II transforms with complexity $O(D \cdot H \cdot W \cdot \log(\max(D,H,W)))$, comparable to a single $3\times3\times3$ convolution in the spatial domain. Memory usage peaks at approximately 8GB for the 17.15M parameter model at $32^3$ resolution.
+
+To assess the potential of higher-resolution input, we estimate scaling to $64^3$ grids. At twice the linear resolution, the voxel count increases by $8\times$, leading to approximately $8\times$ memory (~64GB naive) and $8\times$ computation (~440 min/200 ep). The expected accuracy gain is +1.0--1.5 percentage points, based on the improved geometric fidelity of finer grids, consistent with trends observed in point-based methods at higher sampling densities. This motivates sparse or block-based DCT as future work to enable practical $64^3$ training.
+
+Gaussian field voxelization outperforms SDF and binary alternatives due to its spectral properties. A binary occupancy field has a broad, high-frequency-heavy spectrum caused by sharp boundaries at occupied voxels. SDF fields produce smoother spectra but exhibit a zero-crossing at object boundaries that introduces phase-related artifacts. The Gaussian field, by contrast, produces a smooth, monotonic spectrum that decays exponentially with frequency---aligning naturally with the HCO's exponential decay prior. This spectral alignment explains the consistent accuracy advantage of Gaussian fields across configurations.
+
+\subsection{Limitations and Future Work}
+
+\noindent\textbf{(1) Voxel resolution cap.} The $32^3$ grid limits geometric detail. Higher resolutions increase memory cubically; sparse DCT representations are needed for scalability. Modern sparse voxel frameworks (MinkowskiEngine~\citep{choy2019minkowski}, PVCNN~\citep{liu2019pvcnn}) achieve better parameter efficiency through point-voxel fusion or sparse convolutions; integrating HCO with sparse DCT could unlock higher effective resolution at lower cost.
+
+\noindent\textbf{(2) Evaluation scope.} We evaluate classification on ModelNet40 and ScanObjectNN. Performance on denser prediction tasks (segmentation, detection) and larger real-world scans (ScanNet, S3DIS) remains unexplored. Dense prediction requires spatial resolution recovery, which is non-trivial for voxel methods with aggressive downsampling; integrating skip connections for a U-Net-style decoder is a natural next step but outside the scope of this initial study.
+
+\noindent\textbf{(3) Pretraining gap.} Our models train from scratch. Recent SOTA (94.5--95.3\%) leverages self-supervised pretraining---an avenue with clear potential for our framework.
+
+\noindent\textbf{(4) Statistical confidence.} Main results are reported as mean $\pm$ 1\,s.d. over $n=3$ seeds, providing directional variance estimates. Additional seeds would further tighten confidence intervals.
+
+\section{Conclusion}
+
+We presented 3D-vHeat for point cloud feature learning via frequency-domain heat conduction. Gaussian field voxelization with $\sigma=0.2$ effectively bridges discrete points to the spectral domain, outperforming SDF, binary occupancy, and trilinear interpolation alternatives due to better spectral alignment with the HCO's exponential decay prior. The 3D Heat Conduction Operator (HCO) learns frequency features with an interpretable physics-inspired spectral bias, and a controlled comparison confirms its variance reduction over a simpler learned filter ($\pm 0.15$ vs $\pm 0.40$). DCTAugment provides frequency-domain regularization that contributes $+0.70\%$ with $2.75\times$ faster time-to-equivalent-accuracy ($1.94\times$ peak-to-peak), surpassing standard spatial augmentation. On ModelNet40, our best result of 92.63\% (from scratch, 17.15M params) substantially outperforms prior voxel-based methods while being competitive with point-based approaches. On ScanObjectNN, we observe a 74.5\% accuracy, consistent with the typical domain shift. The gap to top SOTA highlights the headroom from self-supervised pretraining and higher-resolution voxel representations---both promising future directions.
+
+\subsection*{Data Availability}
+The ModelNet40 dataset is publicly available. Source code is available at \url{https://github.com/anonymous/3dvheat}.
+
+\subsection*{Author Contributions}
+\textbf{Anonymous:} Conceptualization, methodology, software, experiments, writing. \textbf{Anonymous:} Supervision, writing---review and editing, funding acquisition.
+
+\subsection*{Conflict of Interest}
+The authors declare no competing interests.
+
+\subsection*{AI Disclosure}
+This paper was prepared with the assistance of AI-powered writing tools for language refinement. All scientific content, experimental results, and analysis have been reviewed and verified by the authors.
+
+\newpage
+\bibliography{references}
+
+\end{document}

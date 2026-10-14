@@ -1,0 +1,8 @@
+✓ CUDA Tiles 加速算子已加载
+gaussian-s0.2-16-tiny        params=3.13M gflops=0.441
+gaussian-s0.2-16-small       params=14.72M gflops=2.047
+gaussian-s0.2-32-tiny        params=4.34M gflops=3.543
+gaussian-s0.2-32-small       params=17.15M gflops=16.391
+gaussian-s0.2-64-tiny        params=14.09M gflops=28.560
+gaussian-s0.2-64-small       params=36.65M gflops=131.344
+[OK] -> experiments/results/flops_matrix.json

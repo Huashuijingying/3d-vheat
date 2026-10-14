@@ -1,0 +1,305 @@
+{
+  "batch_size": 8,
+  "checkpoint": "checkpoints_snp_s02_200/best_model.pth",
+  "clean": {
+    "class_miou": 0.8056021049802281,
+    "instance_miou": 0.8284109747028465,
+    "part_miou_global": 0.7527636634622469,
+    "point_acc": 0.9209669056084725
+  },
+  "corruptions": [
+    "scale",
+    "rotate",
+    "jitter",
+    "add_gaussian",
+    "add_local",
+    "drop_local",
+    "drop_global"
+  ],
+  "dataset": "shapenetc",
+  "mce_approx_vs_pointnetpp": 3.218203514258063,
+  "mce_definition": {
+    "formula": "CE_i = mean_l(1 - miou_i,l) / ref_error; mCE = mean_i CE_i",
+    "name": "mce_approx_vs_pointnetpp",
+    "ref_error": 0.14300000000000002,
+    "source": "Ren et al., 'Benchmarking Robustness of 3D Point Cloud Recognition against Common Corruptions'\uff08PointCloud-C preprint\uff09Table 8\uff1aPointNet++ \u5168\u635f\u574f\u5e73\u5747 mIoU=0.857\uff0c\u53c2\u8003\u8bef\u5dee\u5747\u644a\u5230\u5404 severity\uff1b\u8fd1\u4f3c\u5f52\u4e00\u53e3\u5f84\uff0c\u975e\u5b98\u65b9 mCE\uff08\u5b98\u65b9\u4e3a DGCNN \u5f52\u4e00\u3001severity \u805a\u5408\uff0c\u4e14\u672a\u53d1\u8868 per-severity \u7edd\u5bf9\u503c\uff09"
+  },
+  "meta": {
+    "amp": false,
+    "corruption_definitions": {
+      "add_gaussian": "jiachens/ModelNet40-C data/generate_c.py gaussian_noise \u53c2\u6570\u8868\uff08\u5bf9\u5e94\u5b98\u65b9 Add-G\uff09",
+      "scale/rotate/jitter/drop_local/drop_global/add_local": "ldkong1205/PointCloud-C build/corrupt_utils.py\uff08\u5b98\u65b9\uff0c\u9010\u5b57\u79fb\u690d\uff0clevel=severity-1\uff09"
+    },
+    "device": "cuda",
+    "shapenetc_dir": "/srv/3dvheat-ext/data/shapenetc",
+    "timestamp": "2026-10-09 20:06:35"
+  },
+  "miou_raw": {
+    "add_gaussian": {
+      "s1": 0.8215400456418189,
+      "s2": 0.8122451170619523,
+      "s3": 0.7999640979764588,
+      "s4": 0.7846121773682357,
+      "s5": 0.7648773982610605
+    },
+    "add_local": {
+      "s1": 0.2358602172218006,
+      "s2": 0.22615484082230736,
+      "s3": 0.22090096091532144,
+      "s4": 0.21522725835434345,
+      "s5": 0.21318652330239327
+    },
+    "drop_global": {
+      "s1": 0.2536294460281949,
+      "s2": 0.25330852833679424,
+      "s3": 0.2528328994690749,
+      "s4": 0.25088983666997067,
+      "s5": 0.2423773353656723
+    },
+    "drop_local": {
+      "s1": 0.25406467800665206,
+      "s2": 0.2534700842046145,
+      "s3": 0.25125032342377235,
+      "s4": 0.24952372694097863,
+      "s5": 0.24720922034747683
+    },
+    "jitter": {
+      "s1": 0.8215596051503298,
+      "s2": 0.7998004100520583,
+      "s3": 0.7651121209860414,
+      "s4": 0.706852294793716,
+      "s5": 0.6429412540455681
+    },
+    "rotate": {
+      "s1": 0.8200110792486567,
+      "s2": 0.7938142777830917,
+      "s3": 0.7360837191093434,
+      "s4": 0.6441584402548144,
+      "s5": 0.5373660105705813
+    },
+    "scale": {
+      "s1": 0.8154865612996962,
+      "s2": 0.8110969811483508,
+      "s3": 0.8050156364304697,
+      "s4": 0.7984406707710077,
+      "s5": 0.7920276337757739
+    }
+  },
+  "miou_raw_extra": {
+    "add_gaussian": {
+      "s1": {
+        "class_miou": 0.7972651707357797,
+        "part_miou_global": 0.7446550151911339,
+        "point_acc": 0.9169753677909708
+      },
+      "s2": {
+        "class_miou": 0.7824025433258068,
+        "part_miou_global": 0.7308522859682802,
+        "point_acc": 0.9116644172429541
+      },
+      "s3": {
+        "class_miou": 0.7637184816937184,
+        "part_miou_global": 0.710830434707374,
+        "point_acc": 0.9045698979536361
+      },
+      "s4": {
+        "class_miou": 0.7388547872231743,
+        "part_miou_global": 0.6825907413891905,
+        "point_acc": 0.8948183743258524
+      },
+      "s5": {
+        "class_miou": 0.7069974554881535,
+        "part_miou_global": 0.6475689639328782,
+        "point_acc": 0.8804455082202505
+      }
+    },
+    "add_local": {
+      "s1": {
+        "class_miou": 0.24422216620798215,
+        "part_miou_global": 0.20822263237341737,
+        "point_acc": 0.4621580332289492
+      },
+      "s2": {
+        "class_miou": 0.22548949226829737,
+        "part_miou_global": 0.19027780117784338,
+        "point_acc": 0.4442020594119694
+      },
+      "s3": {
+        "class_miou": 0.21676146827061193,
+        "part_miou_global": 0.17725218667064463,
+        "point_acc": 0.4328516440501044
+      },
+      "s4": {
+        "class_miou": 0.21298060659857515,
+        "part_miou_global": 0.17201283379578267,
+        "point_acc": 0.42155542552844466
+      },
+      "s5": {
+        "class_miou": 0.20564328117233252,
+        "part_miou_global": 0.1667737863925279,
+        "point_acc": 0.4186899587356472
+      }
+    },
+    "drop_global": {
+      "s1": {
+        "class_miou": 0.28040252935064547,
+        "part_miou_global": 0.24645181218071188,
+        "point_acc": 0.49989007725513224
+      },
+      "s2": {
+        "class_miou": 0.28047755809617647,
+        "part_miou_global": 0.24678577923400286,
+        "point_acc": 0.499152728394659
+      },
+      "s3": {
+        "class_miou": 0.27966151877775247,
+        "part_miou_global": 0.24337119549849257,
+        "point_acc": 0.49749046543362907
+      },
+      "s4": {
+        "class_miou": 0.27693900119645465,
+        "part_miou_global": 0.24111608766741838,
+        "point_acc": 0.4940930541057759
+      },
+      "s5": {
+        "class_miou": 0.26692182687474064,
+        "part_miou_global": 0.22980071160096383,
+        "point_acc": 0.47736576852818374
+      }
+    },
+    "drop_local": {
+      "s1": {
+        "class_miou": 0.2811977488034423,
+        "part_miou_global": 0.24686921319916455,
+        "point_acc": 0.5000356781706681
+      },
+      "s2": {
+        "class_miou": 0.28040747475540756,
+        "part_miou_global": 0.24603886035739658,
+        "point_acc": 0.49953584398921363
+      },
+      "s3": {
+        "class_miou": 0.27740610328350235,
+        "part_miou_global": 0.24181906376730672,
+        "point_acc": 0.49545663980949894
+      },
+      "s4": {
+        "class_miou": 0.27548190393783534,
+        "part_miou_global": 0.23760357091720766,
+        "point_acc": 0.49202966656880653
+      },
+      "s5": {
+        "class_miou": 0.26957820157157963,
+        "part_miou_global": 0.2348514741019626,
+        "point_acc": 0.48789218804366735
+      }
+    },
+    "jitter": {
+      "s1": {
+        "class_miou": 0.797380682645776,
+        "part_miou_global": 0.7444684116686101,
+        "point_acc": 0.9169029920733298
+      },
+      "s2": {
+        "class_miou": 0.7638070517918564,
+        "part_miou_global": 0.7099290791476739,
+        "point_acc": 0.9040780488865693
+      },
+      "s3": {
+        "class_miou": 0.7082707808064235,
+        "part_miou_global": 0.6500654730074436,
+        "point_acc": 0.880727535664579
+      },
+      "s4": {
+        "class_miou": 0.6067421530646988,
+        "part_miou_global": 0.5491782269702219,
+        "point_acc": 0.8314568314522442
+      },
+      "s5": {
+        "class_miou": 0.5224851375506562,
+        "part_miou_global": 0.4554735593775643,
+        "point_acc": 0.7739974773834377
+      }
+    },
+    "rotate": {
+      "s1": {
+        "class_miou": 0.7978534382409097,
+        "part_miou_global": 0.7386874213084842,
+        "point_acc": 0.9160033924843424
+      },
+      "s2": {
+        "class_miou": 0.7705840739200662,
+        "part_miou_global": 0.6857248740999143,
+        "point_acc": 0.8927400359364127
+      },
+      "s3": {
+        "class_miou": 0.7092490799890132,
+        "part_miou_global": 0.5906533996777931,
+        "point_acc": 0.8308958346925017
+      },
+      "s4": {
+        "class_miou": 0.6139513626751378,
+        "part_miou_global": 0.46949197345072896,
+        "point_acc": 0.7320005327940153
+      },
+      "s5": {
+        "class_miou": 0.5088833804656709,
+        "part_miou_global": 0.35757999437090116,
+        "point_acc": 0.6149458915057411
+      }
+    },
+    "scale": {
+      "s1": {
+        "class_miou": 0.7829802081789101,
+        "part_miou_global": 0.7132411675043258,
+        "point_acc": 0.9081728835029576
+      },
+      "s2": {
+        "class_miou": 0.7751754543878102,
+        "part_miou_global": 0.6991219035744237,
+        "point_acc": 0.9034283663883089
+      },
+      "s3": {
+        "class_miou": 0.7671603706774452,
+        "part_miou_global": 0.6836332212164479,
+        "point_acc": 0.8969121732559151
+      },
+      "s4": {
+        "class_miou": 0.7592888628873024,
+        "part_miou_global": 0.6681509295297235,
+        "point_acc": 0.889998933052801
+      },
+      "s5": {
+        "class_miou": 0.7507456587173786,
+        "part_miou_global": 0.6526108730120072,
+        "point_acc": 0.8828272809564196
+      }
+    }
+  },
+  "model_config": {
+    "backbone": "small",
+    "grid_size": 32,
+    "head_v2": false,
+    "num_classes": 50,
+    "sigma": 0.2
+  },
+  "n_samples": 2874,
+  "random_init": false,
+  "rmce": {
+    "add_gaussian": 0.03834233057129024,
+    "add_local": 0.7316960217687113,
+    "drop_global": 0.6974839580513342,
+    "drop_local": 0.6968852245411519,
+    "jitter": 0.09796808610172666,
+    "rotate": 0.14741990755657883,
+    "scale": 0.028968083174410745
+  },
+  "rmce_mean": 0.34839480168074344,
+  "severities": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
+}

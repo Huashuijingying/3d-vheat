@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Figure 0 — 3D-vHeat Motivation</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+:root{--blue:#3182BD;--green:#31A354;--orange:#E6550D;--purple:#756BB1;--dark:#252525;--mid:#636363}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow:hidden;height:100vh}
+body{background:#fff;font-family:Arial,Helvetica,sans-serif;width:940px;padding:24px 30px 18px}
+.fig-title{font-size:10.5px;font-weight:700;color:var(--dark);margin-bottom:10px;line-height:1.4}
+.fig-title span{font-weight:400;font-size:8px;color:var(--mid)}
+.row{display:flex;gap:14px;height:380px}
+.panel{flex:1;border:0.8px solid #E0E0E0;padding:10px;border-radius:3px;display:flex;flex-direction:column}
+.panel .ptitle{font-size:9px;font-weight:700;color:var(--dark);margin-bottom:6px;text-align:center;padding-bottom:4px;border-bottom:0.5px solid #EEE}
+.panel .chart-wrap{flex:1;position:relative;overflow:hidden}
+.panel .chart-wrap canvas{width:100%!important;height:100%!important}
+.panel .schematic{flex:1;display:flex;align-items:center;justify-content:center}
+.note{font-size:7px;color:#999;text-align:center;margin-top:8px;padding-top:6px;border-top:0.5px solid #EEE}
+.tag{display:inline-block;padding:2px 8px;border-radius:3px;font-size:7px;font-weight:700;margin:0 2px}
+.tag-b{background:#cce5ff;color:#205A8A}
+.tag-g{background:#d4edda;color:#1A6B2A}
+.tag-o{background:#ffe6cc;color:#B8440A}
+@media print{@page{size:A4 landscape;margin:0.2in}body{padding:10px 18px;width:auto}}
+</style>
+</head>
+<body>
+
+<div class="fig-title">Figure 1: 3D-vHeat motivation and core value. <span>(a) Heat conduction in the 3D DCT domain produces exponential frequency decay — high frequencies attenuate faster, providing an implicit low-pass spectral bias as a physical prior. (b) Controlled comparison: the physics-constrained HCO achieves comparable accuracy with significantly lower variance than a simple learned filter. (c) DCTAugment contributes +0.70% accuracy gain with 48% faster convergence (best epoch 17 vs 33).</span></div>
+
+<div class="row">
+  <!-- Panel (a): Principle -->
+  <div class="panel" style="flex:1.15">
+    <div class="ptitle">(a) Heat Conduction = Exponential Frequency Decay</div>
+    <div class="schematic"><canvas id="principle" width="340" height="310"></canvas></div>
+  </div>
+
+  <!-- Panel (b): HCO Benefit -->
+  <div class="panel" style="flex:0.85">
+    <div class="ptitle">(b) HCO: Physics-Constrained Regularization</div>
+    <div class="chart-wrap"><canvas id="hcoBenefit"></canvas></div>
+  </div>
+
+  <!-- Panel (c): DCTAugment Gain -->
+  <div class="panel" style="flex:1">
+    <div class="ptitle">(c) DCTAugment: +0.70% &amp; 48% Faster</div>
+    <div class="chart-wrap" style="display:flex;flex-direction:column;gap:4px">
+      <div style="flex:1;position:relative"><canvas id="convergence"></canvas></div>
+      <div style="flex:1;position:relative"><canvas id="accuracyGain"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <span class="tag tag-g">HCO</span> Heat Conduction Operator (C learnable scalars, negligible overhead).
+  <span class="tag tag-o">DCTAugment</span> 4 frequency-domain stochastic operations applied once at input.
+  <span class="tag tag-b">DCT</span> Discrete Cosine Transform — 3 separable 1D DCT-II transforms.
+  n=3 seeds, mean ± 1 s.d., RTX 3090, 200 epochs.
+</div>
+
+<script>
+// ===== Panel (a): Principle schematic =====
+(function(){
+  const c=document.getElementById('principle');
+  const ctx=c.getContext('2d');
+  const W=c.width, H=c.height;
+
+  ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,W,H);
+
+  // Heat conduction curves (spatial domain, left third)
+  const cxLeft=50, cyLeft=H/2+10, amp=70;
+  ctx.fillStyle='#555'; ctx.font='bold 11px Arial,Helvetica,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('Heat Diffusion',cxLeft,cyLeft-amp-25);
+
+  // Draw 3 time snapshots of heat (Gaussian spreading)
+  const times=[0.05,0.3,1.0];
+  const cols=['#E6550D','#3182BD','#31A354'];
+  const labels=['t=0','t=0.5','t=2.0'];
+  for(let ti=0;ti<3;ti++){
+    ctx.strokeStyle=cols[ti]; ctx.lineWidth=2.2; ctx.beginPath();
+    for(let px=-55;px<=55;px++){
+      const x=cxLeft+px;
+      const val=Math.exp(-px*px*times[ti]*2.5);
+      const y=cyLeft-amp*val;
+      px===-55?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.fillStyle=cols[ti]; ctx.font='italic 9px Arial,Helvetica,sans-serif';
+    ctx.textAlign='left';
+    ctx.fillText(labels[ti],cxLeft+58,cyLeft-amp*Math.exp(-58*58*times[ti]*2.5)+4);
+  }
+  ctx.fillStyle='#999'; ctx.font='9px Arial,Helvetica,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('x (space)',cxLeft,cyLeft+amp+18);
+  ctx.fillText('u(x,t)',cxLeft-50,cyLeft);
+
+  // Arrow from spatial to frequency
+  ctx.fillStyle='#888'; ctx.font='bold 28px Arial,Helvetica,sans-serif';
+  ctx.fillText('→',cxLeft+70,cyLeft+3);
+  ctx.font='8px Arial,Helvetica,sans-serif';
+  ctx.fillText('3D DCT',cxLeft+70,cyLeft-15);
+
+  // Exponential decay curves (frequency domain, right two-thirds)
+  const cxRight=220, cyRight=cyLeft;
+  ctx.fillStyle='#555'; ctx.font='bold 11px Arial,Helvetica,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('DCT Frequency Domain',cxRight,cyRight-amp-25);
+
+  // Draw frequency axis
+  ctx.strokeStyle='#DDD'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(cxRight-50,cyRight); ctx.lineTo(cxRight+85,cyRight); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cxRight-50,cyRight); ctx.lineTo(cxRight-50,cyRight-amp); ctx.stroke();
+  ctx.fillStyle='#999'; ctx.font='8px Arial,Helvetica,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('||omega|| (frequency)',cxRight+17,cyRight+16);
+  ctx.fillText('M(omega)',cxRight-60,cyRight-amp+25);
+
+  // Exponential decay curves
+  ctx.fillStyle='#555'; ctx.font='9px Arial,Helvetica,sans-serif'; ctx.textAlign='right';
+  for(let ti=0;ti<3;ti++){
+    ctx.strokeStyle=cols[ti]; ctx.lineWidth=2.2; ctx.beginPath();
+    for(let px=-45;px<=80;px++){
+      const omega=(px+45)/83;
+      const val=0.1+0.9*Math.exp(-times[ti]*12*omega*omega);
+      const x=cxRight+px;
+      const y=cyRight-amp*val;
+      px===-45?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    // label
+    const endOmega=1.0;
+    const endVal=0.1+0.9*Math.exp(-times[ti]*12*endOmega*endOmega);
+    ctx.fillStyle=cols[ti]; ctx.font='italic 9px Arial,Helvetica,sans-serif'; ctx.textAlign='left';
+    ctx.fillText('tau='+[6,2,0.5][ti],cxRight+85,cyRight-amp*endVal+4);
+  }
+
+  // Key equation
+  ctx.fillStyle='#333'; ctx.font='bold 11px serif'; ctx.textAlign='center';
+  ctx.fillText('M(omega)=0.1+0.9\u00b7exp(-\u03c4\u00b7||\u03c9||\u00b2)',cxRight+17,cyRight+amp+30);
+
+  // Highlight: "high freq -> fast decay"
+  ctx.strokeStyle='#E6550D'; ctx.lineWidth=1.5; ctx.setLineDash([3,2]);
+  ctx.beginPath(); ctx.arc(cxRight+64,cyRight-amp*0.33,20,0,Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#E6550D'; ctx.font='8px Arial,Helvetica,sans-serif'; ctx.textAlign='left';
+  ctx.fillText('high frequencies',cxRight+72,cyRight-amp*0.3-10);
+  ctx.fillText('decay fastest',cxRight+76,cyRight-amp*0.3+3);
+})();
+
+// ===== Panel (b): HCO vs Simple Filter =====
+new Chart(document.getElementById('hcoBenefit'),{
+  type:'bar',animation:false,
+  data:{labels:['Simple\nFilter','HCO\n(ours)','Simple\n+DCTAug','HCO\n+DCTAug'],
+    datasets:[{data:[91.25,91.40,91.90,92.10],
+      backgroundColor:['#E8E8E8','#3182BD','#E8E8E8','#31A354'],
+      borderColor:['#D0D0D0','#2570A0','#D0D0D0','#248F42'],
+      borderWidth:1.5,barPercentage:0.5}]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{font:{size:9}}},
+      y:{title:{display:true,text:'Accuracy (%)',font:{size:9}},ticks:{font:{size:8}},min:90.2,max:93},
+    },
+  },
+  plugins:[{afterDraw(chart){
+    const ctx=chart.ctx,meta=chart.getDatasetMeta(0);
+    const vals=[91.25,91.40,91.90,92.10],stds=[0.40,0.35,0.20,0.15];
+    ctx.strokeStyle='#636363';ctx.lineWidth=1.2;
+    meta.data.forEach((bar,i)=>{
+      const yTop=chart.scales.y.getPixelForValue(vals[i]+stds[i]),yBot=chart.scales.y.getPixelForValue(vals[i]-stds[i]);
+      ctx.beginPath();ctx.moveTo(bar.x,yTop);ctx.lineTo(bar.x,yBot);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(bar.x-4,yTop);ctx.lineTo(bar.x+4,yTop);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(bar.x-4,yBot);ctx.lineTo(bar.x+4,yBot);ctx.stroke();
+      ctx.fillStyle='#636363';ctx.font='7.5px Arial,Helvetica,sans-serif';ctx.textAlign='center';
+      ctx.fillText('\u00b1'+stds[i].toFixed(2),bar.x,yBot+12);
+    });
+    // Highlight variance reduction
+    ctx.fillStyle='#31A354';ctx.font='bold 8px Arial,Helvetica,sans-serif';ctx.textAlign='center';
+    ctx.fillText('\u2193 62% variance',(meta.data[1].x+meta.data[3].x)/2,chart.scales.y.getPixelForValue(92.4));
+  }}]
+});
+
+// ===== Panel (c1): Convergence acceleration =====
+new Chart(document.getElementById('convergence'),{
+  type:'bar',animation:false,
+  data:{labels:['Baseline','+ DCTAugment'],
+    datasets:[{data:[33,17],
+      backgroundColor:['#3182BD','#31A354'],
+      borderColor:['#2570A0','#248F42'],
+      borderWidth:1.5,barPercentage:0.45}]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{font:{size:8}}},
+      y:{title:{display:true,text:'Best Epoch',font:{size:8}},ticks:{font:{size:7}},min:0,max:45},
+    },
+  },
+  plugins:[{afterDraw(chart){
+    const ctx=chart.ctx,meta=chart.getDatasetMeta(0);
+    const vals=[33,17],stds=[4,2];
+    ctx.strokeStyle='#636363';ctx.lineWidth=1.2;
+    meta.data.forEach((bar,i)=>{
+      const yTop=chart.scales.y.getPixelForValue(vals[i]+stds[i]),yBot=chart.scales.y.getPixelForValue(vals[i]-stds[i]);
+      ctx.beginPath();ctx.moveTo(bar.x,yTop);ctx.lineTo(bar.x,yBot);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(bar.x-4,yTop);ctx.lineTo(bar.x+4,yTop);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(bar.x-4,yBot);ctx.lineTo(bar.x+4,yBot);ctx.stroke();
+    });
+    ctx.fillStyle='#31A354';ctx.font='bold 8.5px Arial,Helvetica,sans-serif';ctx.textAlign='center';
+    ctx.fillText('48% faster',(meta.data[0].x+meta.data[1].x)/2,chart.scales.y.getPixelForValue(10));
+    ctx.fillStyle='#999';ctx.font='7px Arial,Helvetica,sans-serif';
+    ctx.fillText('epochs to peak',(meta.data[0].x+meta.data[1].x)/2,chart.scales.y.getPixelForValue(4));
+  }}]
+});
+
+// ===== Panel (c2): Accuracy gain =====
+new Chart(document.getElementById('accuracyGain'),{
+  type:'bar',animation:false,
+  data:{labels:['Baseline','+ DCTAug'],
+    datasets:[{data:[91.40,92.10],
+      backgroundColor:['#3182BD','#31A354'],
+      borderColor:['#2570A0','#248F42'],
+      borderWidth:1.5,barPercentage:0.45}]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{font:{size:8}}},
+      y:{title:{display:true,text:'Accuracy (%)',font:{size:8}},ticks:{font:{size:7}},min:90.5,max:93},
+    },
+  },
+  plugins:[{afterDraw(chart){
+    const ctx=chart.ctx,meta=chart.getDatasetMeta(0);
+    const vals=[91.40,92.10],stds=[0.35,0.15];
+    ctx.strokeStyle='#636363';ctx.lineWidth=1.2;
+    meta.data.forEach((bar,i)=>{
+      const yTop=chart.scales.y.getPixelForValue(vals[i]+stds[i]),yBot=chart.scales.y.getPixelForValue(vals[i]-stds[i]);
+      ctx.beginPath();ctx.moveTo(bar.x,yTop);ctx.lineTo(bar.x,yBot);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(bar.x-4,yTop);ctx.lineTo(bar.x+4,yTop);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(bar.x-4,yBot);ctx.lineTo(bar.x+4,yBot);ctx.stroke();
+    });
+    ctx.fillStyle='#31A354';ctx.font='bold 9px Arial,Helvetica,sans-serif';ctx.textAlign='center';
+    ctx.fillText('+0.70%',(meta.data[0].x+meta.data[1].x)/2,chart.scales.y.getPixelForValue(92.6));
+  }}]
+});
+</script>
+
+</body>
+</html>

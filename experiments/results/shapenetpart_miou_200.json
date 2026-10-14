@@ -1,0 +1,59 @@
+{
+  "batch_size": 8,
+  "checkpoint": "checkpoints_shapenetpart_200/best_model.pth",
+  "class_miou": 0.8090202226496517,
+  "dataset": "shapenetpart_test",
+  "instance_miou": 0.8290535711222883,
+  "meta": {
+    "amp": false,
+    "device": "cuda",
+    "timestamp": "2026-09-26 21:47:54"
+  },
+  "model_config": {
+    "backbone": "small",
+    "grid_size": 32,
+    "head_v2": false,
+    "num_classes": 50,
+    "sigma": 0.05
+  },
+  "n_samples": 2874,
+  "n_shapes_per_category": {
+    "Airplane": 341,
+    "Bag": 14,
+    "Cap": 11,
+    "Car": 158,
+    "Chair": 704,
+    "Earphone": 14,
+    "Guitar": 159,
+    "Knife": 80,
+    "Lamp": 286,
+    "Laptop": 83,
+    "Motorbike": 51,
+    "Mug": 38,
+    "Pistol": 44,
+    "Rocket": 12,
+    "Skateboard": 31,
+    "Table": 848
+  },
+  "part_miou_global": 0.7601490600690549,
+  "per_category": {
+    "Airplane": 0.7995142636538846,
+    "Bag": 0.8464944686093797,
+    "Cap": 0.817859655163954,
+    "Car": 0.7599734257640158,
+    "Chair": 0.8789943739806826,
+    "Earphone": 0.7478741962881648,
+    "Guitar": 0.9077906292702254,
+    "Knife": 0.8544387584489103,
+    "Lamp": 0.7848603688220945,
+    "Laptop": 0.9500827387475014,
+    "Motorbike": 0.7113087886105708,
+    "Mug": 0.9234322256030975,
+    "Pistol": 0.8075852085121036,
+    "Rocket": 0.5557929220069618,
+    "Skateboard": 0.7896055130071455,
+    "Table": 0.8087160259057348
+  },
+  "point_acc": 0.9221865893571677,
+  "random_init": false
+}

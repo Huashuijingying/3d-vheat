@@ -1,0 +1,36 @@
+Traceback (most recent call last):
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/runpy.py", line 194, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/home/zxy/3dvheat-full/experiments/efficiency/measure_efficiency.py", line 115, in <module>
+    run()
+  File "/home/zxy/3dvheat-full/experiments/efficiency/measure_efficiency.py", line 105, in run
+    rec = _measure_gpu(model, bs, args.n_points, args.iters, args.warmup)
+  File "/home/zxy/3dvheat-full/experiments/efficiency/measure_efficiency.py", line 52, in _measure_gpu
+    model(x)
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/zxy/3dvheat-full/vheat3d/modules/vheat3d_migrated.py", line 360, in forward
+    features = self.forward_features(x)
+  File "/home/zxy/3dvheat-full/vheat3d/modules/vheat3d_migrated.py", line 346, in forward_features
+    voxel_features = stage(voxel_features, mask, self.freq_embed[freq_idx])
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/zxy/3dvheat-full/vheat3d/modules/vheat3d_migrated.py", line 181, in forward
+    return self._forward(x, mask, freq_embed)
+  File "/home/zxy/3dvheat-full/vheat3d/modules/vheat3d_migrated.py", line 164, in _forward
+    x = x + self.drop_path(self.mlp(self.norm2(x)))
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/zxy/3dvheat-full/vheat3d/modules/vheat3d_migrated.py", line 101, in forward
+    x = self.act(x)
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/zxy/anaconda3/envs/vHeat/lib/python3.8/site-packages/torch/nn/modules/activation.py", line 685, in forward
+    return F.gelu(input, approximate=self.approximate)
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 4.00 GiB (GPU 0; 15.55 GiB total capacity; 7.10 GiB already allocated; 3.61 GiB free; 11.08 GiB reserved in total by PyTorch) If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.  See documentation for Memory Management and PYTORCH_CUDA_ALLOC_CONF
+✓ CUDA Tiles 加速算子已加载
+bs=1: median=28.21 ms per_sample=28.21 ms peak=1098 MB
+bs=8: median=294.40 ms per_sample=36.80 ms peak=2891 MB
+=== tiny done rc=1 (2026-09-19 22:03:41) ===

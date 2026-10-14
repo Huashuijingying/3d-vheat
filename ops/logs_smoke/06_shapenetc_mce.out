@@ -1,0 +1,10 @@
+[2026-09-25 00:36:06] [chain]   ShapeNet-C 数据已完整（data/shapenetc 7×5×2874），跳过生成
+✓ CUDA Tiles 加速算子已加载
+  scale: instance mIoU ['0.6636', '0.6487', '0.6339', '0.6193', '0.6061']
+  rotate: instance mIoU ['0.6940', '0.6211', '0.5171', '0.4149', '0.3284']
+  jitter: instance mIoU ['0.7056', '0.6800', '0.6360', '0.5772', '0.5105']
+  add_gaussian: instance mIoU ['0.7055', '0.6951', '0.6796', '0.6593', '0.6349']
+  add_local: instance mIoU ['0.1961', '0.1805', '0.1703', '0.1634', '0.1578']
+  drop_local: instance mIoU ['0.2280', '0.2261', '0.2226', '0.2191', '0.2134']
+  drop_global: instance mIoU ['0.2278', '0.2278', '0.2275', '0.2263', '0.2229']
+[OK] clean instance mIoU=0.7128  rmce_mean=0.3851  mce_approx_vs_pointnetpp=3.9279 -> experiments/results/smoke_shapenetc_mce.json

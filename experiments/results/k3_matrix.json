@@ -1,0 +1,974 @@
+{
+  "generated_at": "2026-10-14T00:16:21",
+  "results_dir": "experiments/results",
+  "delta_eps_pp": 0.5,
+  "n_hardest": 3,
+  "tasks": {
+    "mn40": {
+      "label": "ModelNet40 (MN40)",
+      "metric": "clean acc",
+      "arms": {
+        "baseline": {
+          "status": "ok",
+          "files": [
+            "e4_final_baseline.json",
+            "e5_baseline_s1.json",
+            "e5_baseline_s2.json"
+          ],
+          "files_used": [
+            "e4_final_baseline.json",
+            "e5_baseline_s1.json",
+            "e5_baseline_s2.json"
+          ],
+          "files_missing": [],
+          "fallback_used": false,
+          "n_files": 3,
+          "clean": 0.7491039426523297,
+          "axes": {
+            "coarse_quantize": {
+              "16": 0.6263440860215054,
+              "24": 0.696057347670251,
+              "32": 0.7078853046594983
+            },
+            "dropout": {
+              "0.25": 0.7372162485065711,
+              "0.5": 0.6995221027479092,
+              "0.75": 0.5367980884109916,
+              "0.875": 0.31827956989247314
+            },
+            "fps": {
+              "128": 0.545400238948626,
+              "256": 0.70442054958184,
+              "512": 0.7437275985663083,
+              "768": 0.7474910394265234
+            },
+            "gaussian_noise": {
+              "0.005": 0.7457586618876942,
+              "0.01": 0.7410991636798089,
+              "0.02": 0.6959976105137397,
+              "0.03": 0.6251493428912784,
+              "0.05": 0.41690561529271203
+            }
+          },
+          "ckpts": [
+            "/tmp/final_baseline.pth",
+            "checkpoints_heatab_pilot_baseline_g16_tiny_s1/best_model.pth",
+            "checkpoints_heatab_pilot_baseline_g16_tiny_s2/best_model.pth"
+          ],
+          "sigma": 0.1,
+          "dct_augment": false,
+          "class_miou": null,
+          "clean_delta_pp": 0.0,
+          "tier_deltas": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "producer": null,
+          "tier_values": [
+            0.31827956989247314,
+            0.41690561529271203,
+            0.545400238948626
+          ]
+        },
+        "sigma": {
+          "status": "ok",
+          "files": [
+            "d3_sigma0.2.json"
+          ],
+          "files_used": [
+            "d3_sigma0.2.json"
+          ],
+          "files_missing": [],
+          "fallback_used": false,
+          "n_files": 1,
+          "clean": 0.7693548387096775,
+          "axes": {
+            "coarse_quantize": {
+              "16": 0.6349462365591397,
+              "24": 0.7064516129032258,
+              "32": 0.7306451612903225
+            },
+            "dropout": {
+              "0.25": 0.7614695340501791,
+              "0.5": 0.7496415770609319,
+              "0.75": 0.6835125448028675,
+              "0.875": 0.49910394265232977
+            },
+            "fps": {
+              "128": 0.6869175627240143,
+              "256": 0.7516129032258064,
+              "512": 0.7661290322580645,
+              "768": 0.7684587813620073
+            },
+            "gaussian_noise": {
+              "0.005": 0.7659498207885305,
+              "0.01": 0.7664874551971327,
+              "0.02": 0.7365591397849464,
+              "0.03": 0.6720430107526881,
+              "0.05": 0.514336917562724
+            }
+          },
+          "ckpts": [
+            "checkpoints_heatab_sigma0.2_baseline_g16_tiny/best_model.pth"
+          ],
+          "sigma": 0.2,
+          "dct_augment": false,
+          "class_miou": null,
+          "clean_delta_pp": 2.0250896057347756,
+          "tier_deltas": [
+            18.08243727598566,
+            9.7431302270012,
+            14.151732377538828
+          ],
+          "producer": null,
+          "tier_values": [
+            0.49910394265232977,
+            0.514336917562724,
+            0.6869175627240143
+          ]
+        },
+        "dctaug": {
+          "status": "ok",
+          "files": [
+            "e5_dctaug_s0.json",
+            "e5_dctaug_s1.json",
+            "e5_dctaug_s2.json"
+          ],
+          "files_used": [
+            "e5_dctaug_s0.json",
+            "e5_dctaug_s1.json",
+            "e5_dctaug_s2.json"
+          ],
+          "files_missing": [],
+          "fallback_used": false,
+          "n_files": 3,
+          "clean": 0.7675627240143369,
+          "axes": {
+            "coarse_quantize": {
+              "16": 0.6478494623655914,
+              "24": 0.7168458781362007,
+              "32": 0.7270609318996416
+            },
+            "dropout": {
+              "0.25": 0.7586618876941458,
+              "0.5": 0.7374551971326165,
+              "0.75": 0.6403823178016727,
+              "0.875": 0.4514934289127837
+            },
+            "fps": {
+              "128": 0.6615292712066906,
+              "256": 0.7427120669056153,
+              "512": 0.7628434886499403,
+              "768": 0.7667861409796893
+            },
+            "gaussian_noise": {
+              "0.005": 0.7669653524492235,
+              "0.01": 0.7617682198327359,
+              "0.02": 0.726284348864994,
+              "0.03": 0.677479091995221,
+              "0.05": 0.5195340501792115
+            }
+          },
+          "ckpts": [
+            "checkpoints_heatab_dctaug_s0/best_model.pth",
+            "checkpoints_heatab_dctaug_s1/best_model.pth",
+            "checkpoints_heatab_dctaug_s2/best_model.pth"
+          ],
+          "sigma": 0.1,
+          "dct_augment": true,
+          "class_miou": null,
+          "clean_delta_pp": 1.8458781362007182,
+          "tier_deltas": [
+            13.321385902031057,
+            10.262843488649947,
+            11.612903225806459
+          ],
+          "producer": null,
+          "tier_values": [
+            0.4514934289127837,
+            0.5195340501792115,
+            0.6615292712066906
+          ]
+        },
+        "flagship": {
+          "status": "ok",
+          "files": [
+            "e5_dctaug_s02_s0.json",
+            "e5_dctaug_s02_s1.json",
+            "e5_dctaug_s02_s2.json"
+          ],
+          "files_used": [
+            "e5_dctaug_s02_s0.json",
+            "e5_dctaug_s02_s1.json",
+            "e5_dctaug_s02_s2.json"
+          ],
+          "files_missing": [],
+          "fallback_used": false,
+          "n_files": 3,
+          "clean": 0.7908602150537635,
+          "axes": {
+            "coarse_quantize": {
+              "16": 0.6797491039426523,
+              "24": 0.736021505376344,
+              "32": 0.7577060931899643
+            },
+            "dropout": {
+              "0.25": 0.7853046594982079,
+              "0.5": 0.7721027479091996,
+              "0.75": 0.7072281959378733,
+              "0.875": 0.5186977299880525
+            },
+            "fps": {
+              "128": 0.7209080047789725,
+              "256": 0.7748506571087216,
+              "512": 0.7867980884109916,
+              "768": 0.7886499402628434
+            },
+            "gaussian_noise": {
+              "0.005": 0.788590203106332,
+              "0.01": 0.7847072879330943,
+              "0.02": 0.7590203106332138,
+              "0.03": 0.7072879330943848,
+              "0.05": 0.5605137395459976
+            }
+          },
+          "ckpts": [
+            "checkpoints_heatab_dctaug_s02_s0/best_model.pth",
+            "checkpoints_heatab_dctaug_s02_s1/best_model.pth",
+            "checkpoints_heatab_dctaug_s02_s2/best_model.pth"
+          ],
+          "sigma": 0.2,
+          "dct_augment": true,
+          "class_miou": null,
+          "clean_delta_pp": 4.175627240143376,
+          "tier_deltas": [
+            20.041816009557937,
+            14.360812425328556,
+            17.550776583034654
+          ],
+          "producer": null,
+          "tier_values": [
+            0.5186977299880525,
+            0.5605137395459976,
+            0.7209080047789725
+          ]
+        }
+      },
+      "hardest_tiers": [
+        [
+          "dropout",
+          "0.875"
+        ],
+        [
+          "gaussian_noise",
+          "0.05"
+        ],
+        [
+          "fps",
+          "128"
+        ]
+      ],
+      "direction": {
+        "arm": "flagship",
+        "mean_delta_pp": 14.03225806451613,
+        "arrow": "↑"
+      },
+      "tta": [
+        {
+          "file": "adaptive_filter_baseline.json",
+          "arm": "baseline",
+          "overhead": "2×（原始 + DCT 低通双前向，logits 平均）",
+          "ckpt": "checkpoints_heatab_pilot_baseline_g16_tiny/best_model.pth",
+          "lowpass": 0.3,
+          "scope": "clean+axes",
+          "raw_clean": 0.7591397762298584,
+          "tta_clean": 0.7537634372711182,
+          "clean_delta_pp": -0.5376338958740234,
+          "tier_gains": {
+            "coarse_quantize/16": 3.5483896732330322,
+            "coarse_quantize/24": 2.0967721939086914,
+            "coarse_quantize/32": 0.5914032459259033,
+            "dropout/0.25": 0.23297468821207312,
+            "dropout/0.5": 2.0609358946482303,
+            "dropout/0.75": 10.627241929372143,
+            "dropout/0.875": 11.917563279469807,
+            "fps/128": 12.526881694793701,
+            "fps/256": 2.831544478734338,
+            "fps/512": -0.4480282465616825,
+            "fps/768": -0.8602142333984375,
+            "gaussian_noise/0.005": -0.12544790903726843,
+            "gaussian_noise/0.01": 0.43010711669921875,
+            "gaussian_noise/0.02": 2.8494656085968018,
+            "gaussian_noise/0.03": 6.3978493213653564,
+            "gaussian_noise/0.05": 14.874553680419917
+          }
+        }
+      ]
+    },
+    "sonn": {
+      "label": "ScanObjectNN (SONN)",
+      "metric": "clean acc",
+      "arms": {
+        "baseline": {
+          "status": "ok",
+          "files": [
+            "scanobjectnn_robustness_200.json",
+            "scanobjectnn_robustness.json"
+          ],
+          "files_used": [
+            "scanobjectnn_robustness_200.json"
+          ],
+          "files_missing": [],
+          "fallback_used": false,
+          "n_files": 1,
+          "clean": 0.7425399028452464,
+          "axes": {
+            "coarse_quantize": {
+              "16": 0.2505204718945177,
+              "24": 0.5031228313671062,
+              "32": 0.6245662734212353
+            },
+            "dropout": {
+              "0.25": 0.7249595188526486,
+              "0.5": 0.6885264862364099,
+              "0.75": 0.5117973629424012,
+              "0.875": 0.2727272727272727
+            },
+            "fps": {
+              "128": 0.40423317140874393,
+              "256": 0.6653944020356234,
+              "512": 0.7299329169558177,
+              "768": 0.73617857969003
+            },
+            "gaussian_noise": {
+              "0.005": 0.7315521628498728,
+              "0.01": 0.6950034698126301,
+              "0.02": 0.4909784871616933,
+              "0.03": 0.3049965301873699,
+              "0.05": 0.1810085588711543
+            },
+            "rotation_so3": {
+              "1": 0.12317834836918806
+            },
+            "rotation_yaw": {
+              "15": 0.731320842007865,
+              "30": 0.7279666897987509,
+              "45": 0.7265787647467037
+            }
+          },
+          "ckpts": [
+            "checkpoints_sonn_pb_t50_rs_200/best_model.pth"
+          ],
+          "sigma": 0.05,
+          "dct_augment": false,
+          "class_miou": null,
+          "clean_delta_pp": 0.0,
+          "tier_deltas": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "producer": "R链",
+          "tier_values": [
+            0.12317834836918806,
+            0.1810085588711543,
+            0.2505204718945177
+          ]
+        },
+        "sigma": {
+          "status": "ok",
+          "files": [
+            "scanobjectnn_robustness_s02.json"
+          ],
+          "files_used": [
+            "scanobjectnn_robustness_s02.json"
+          ],
+          "files_missing": [],
+          "fallback_used": false,
+          "n_files": 1,
+          "clean": 0.7369882026370576,
+          "axes": {
+            "coarse_quantize": {
+              "16": 0.39382373351839,
+              "24": 0.5680083275503123,
+              "32": 0.6443442054129077
+            },
+            "dropout": {
+              "0.25": 0.731089521165857,
+              "0.5": 0.7041406430719408,
+              "0.75": 0.5637288919731668,
+              "0.875": 0.3335646541753412
+            },
+            "fps": {
+              "128": 0.5194309507286606,
+              "256": 0.7063381910710155,
+              "512": 0.7356002775850105,
+              "768": 0.7383761276891048
+            },
+            "gaussian_noise": {
+              "0.005": 0.731089521165857,
+              "0.01": 0.6975479990747168,
+              "0.02": 0.5313439740920657,
+              "0.03": 0.3701133472125839,
+              "0.05": 0.1887578070784178
+            },
+            "rotation_so3": {
+              "1": 0.11797362942401109
+            },
+            "rotation_yaw": {
+              "15": 0.7344436733749711,
+              "30": 0.7248438584316447,
+              "45": 0.7281980106407587
+            }
+          },
+          "ckpts": [
+            "checkpoints_sonn_pb_t50_rs_s02_200/best_model.pth"
+          ],
+          "sigma": 0.2,
+          "dct_augment": false,
+          "class_miou": null,
+          "clean_delta_pp": -0.5551700208188848,
+          "tier_deltas": [
+            -0.5204718945176976,
+            0.7749248207263498,
+            14.33032616238723
+          ],
+          "producer": "R链",
+          "tier_values": [
+            0.11797362942401109,
+            0.1887578070784178,
+            0.39382373351839
+          ]
+        },
+        "dctaug": {
+          "status": "ok",
+          "files": [
+            "scanobjectnn_robustness_w300.json"
+          ],
+          "files_used": [
+            "scanobjectnn_robustness_w300.json"
+          ],
+          "files_missing": [],
+          "fallback_used": false,
+          "n_files": 1,
+          "clean": 0.731089521165857,
+          "axes": {
+            "coarse_quantize": {
+              "16": 0.49410131852879946,
+              "24": 0.6204024982650936,
+              "32": 0.6724496877168633
+            },
+            "dropout": {
+              "0.25": 0.7228776312745779,
+              "0.5": 0.7125838538052278,
+              "0.75": 0.642146657413833,
+              "0.875": 0.49340735600277585
+            },
+            "fps": {
+              "128": 0.6405274115197779,
+              "256": 0.7105019662271571,
+              "512": 0.7276197085357391,
+              "768": 0.7288919731667823
+            },
+            "gaussian_noise": {
+              "0.005": 0.7214897062225306,
+              "0.01": 0.7076104557020587,
+              "0.02": 0.6057136247975943,
+              "0.03": 0.47952810548230396,
+              "0.05": 0.28845708998380754
+            },
+            "rotation_so3": {
+              "1": 0.12294702752718019
+            },
+            "rotation_yaw": {
+              "15": 0.7216053666435345,
+              "30": 0.7187138561184363,
+              "45": 0.7077261161230627
+            }
+          },
+          "ckpts": [
+            "checkpoints_sonn_w300/best_model.pth"
+          ],
+          "sigma": 0.2,
+          "dct_augment": false,
+          "class_miou": null,
+          "clean_delta_pp": -1.1450381679389388,
+          "tier_deltas": [
+            -0.02313208420078733,
+            10.744853111265323,
+            24.358084663428176
+          ],
+          "producer": "W链",
+          "tier_values": [
+            0.12294702752718019,
+            0.28845708998380754,
+            0.49410131852879946
+          ]
+        },
+        "flagship": {
+          "status": "ok",
+          "files": [
+            "scanobjectnn_robustness_flagship.json"
+          ],
+          "files_used": [
+            "scanobjectnn_robustness_flagship.json"
+          ],
+          "files_missing": [],
+          "fallback_used": false,
+          "n_files": 1,
+          "clean": 0.7265787647467037,
+          "axes": {
+            "coarse_quantize": {
+              "16": 0.48785565579458706,
+              "24": 0.609646079111728,
+              "32": 0.674531575294934
+            },
+            "dropout": {
+              "0.25": 0.7216053666435346,
+              "0.5": 0.7120055517002082,
+              "0.75": 0.6458477908859589,
+              "0.875": 0.4923664122137405
+            },
+            "fps": {
+              "128": 0.6391394864677308,
+              "256": 0.71235253296322,
+              "512": 0.7241498959056211,
+              "768": 0.7261161230626879
+            },
+            "gaussian_noise": {
+              "0.005": 0.7192921582234559,
+              "0.01": 0.7007864908628267,
+              "0.02": 0.5957668285912561,
+              "0.03": 0.45975017349063146,
+              "0.05": 0.28718482535276424
+            },
+            "rotation_so3": {
+              "1": 0.11450381679389311
+            },
+            "rotation_yaw": {
+              "15": 0.7250751792736526,
+              "30": 0.7179042331714087,
+              "45": 0.7109646079111728
+            }
+          },
+          "ckpts": [
+            "checkpoints_sonn_pb_t50_rs_flagship_200/best_model.pth"
+          ],
+          "sigma": 0.2,
+          "dct_augment": false,
+          "class_miou": null,
+          "clean_delta_pp": -1.5961138098542715,
+          "tier_deltas": [
+            -0.867453157529495,
+            10.617626648160993,
+            23.733518390006935
+          ],
+          "producer": "R链",
+          "tier_values": [
+            0.11450381679389311,
+            0.28718482535276424,
+            0.48785565579458706
+          ]
+        }
+      },
+      "hardest_tiers": [
+        [
+          "rotation_so3",
+          "1"
+        ],
+        [
+          "gaussian_noise",
+          "0.05"
+        ],
+        [
+          "coarse_quantize",
+          "16"
+        ]
+      ],
+      "direction": {
+        "arm": "flagship",
+        "mean_delta_pp": 7.9718945176960405,
+        "arrow": "↑"
+      },
+      "tta": [
+        {
+          "file": "sonn_tta_flagship.json",
+          "arm": "flagship",
+          "overhead": "2×（原始 + DCT 低通双前向，logits 平均）",
+          "ckpt": "checkpoints_sonn_pb_t50_rs_flagship_200/best_model.pth",
+          "lowpass": 0.5,
+          "scope": "clean_only",
+          "raw_clean": 0.7262317834836919,
+          "tta_clean": 0.7258848022206801,
+          "clean_delta_pp": -0.0346981263011803,
+          "tier_gains": null
+        },
+        {
+          "file": "sonn_tta_w300.json",
+          "arm": "dctaug",
+          "overhead": "2×（原始 + DCT 低通双前向，logits 平均）",
+          "ckpt": "checkpoints_sonn_w300/best_model.pth",
+          "lowpass": 0.5,
+          "scope": "clean_only",
+          "raw_clean": 0.731089521165857,
+          "tta_clean": 0.731089521165857,
+          "clean_delta_pp": 0.0,
+          "tier_gains": null
+        }
+      ]
+    },
+    "snp": {
+      "label": "ShapeNetPart (SNP)",
+      "metric": "instance mIoU",
+      "arms": {
+        "baseline": {
+          "status": "ok",
+          "files": [
+            "shapenetpart_miou_200.json",
+            "shapenetpart_miou.json"
+          ],
+          "files_used": [
+            "shapenetpart_miou_200.json"
+          ],
+          "files_missing": [],
+          "fallback_used": false,
+          "n_files": 1,
+          "clean": 0.8290535711222883,
+          "axes": {
+            "add_gaussian": {
+              "s1": 0.7090036985117775,
+              "s2": 0.7021439068366312,
+              "s3": 0.691924649528457,
+              "s4": 0.6774624100320985,
+              "s5": 0.6591861213535306
+            },
+            "add_local": {
+              "s1": 0.20083505659012596,
+              "s2": 0.1868895079369091,
+              "s3": 0.17798333074190803,
+              "s4": 0.17181426754633752,
+              "s5": 0.16673478756228163
+            },
+            "drop_global": {
+              "s1": 0.22623911116454992,
+              "s2": 0.22614474084992178,
+              "s3": 0.2263037689218615,
+              "s4": 0.22481369274592383,
+              "s5": 0.22184605216582406
+            },
+            "drop_local": {
+              "s1": 0.22610422808824063,
+              "s2": 0.22385709259520867,
+              "s3": 0.22019220760039754,
+              "s4": 0.21685987793961642,
+              "s5": 0.20972777901226908
+            },
+            "jitter": {
+              "s1": 0.7090867639755427,
+              "s2": 0.6920819039011976,
+              "s3": 0.6598372598307753,
+              "s4": 0.6137265196543595,
+              "s5": 0.5578743392719174
+            },
+            "rotate": {
+              "s1": 0.6959098570089062,
+              "s2": 0.6378234747657185,
+              "s3": 0.550221348372698,
+              "s4": 0.4533128618930496,
+              "s5": 0.3614101319475534
+            },
+            "scale": {
+              "s1": 0.6667897207697001,
+              "s2": 0.6521670005986138,
+              "s3": 0.6371853438880841,
+              "s4": 0.621618396275386,
+              "s5": 0.6071154510620737
+            }
+          },
+          "ckpts": [
+            "checkpoints_shapenetpart_200/best_model.pth"
+          ],
+          "sigma": 0.05,
+          "dct_augment": null,
+          "class_miou": 0.8090202226496517,
+          "clean_delta_pp": 0.0,
+          "tier_deltas": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "producer": "R链",
+          "mce_anchor": {
+            "file": "shapenetc_mce.json",
+            "ckpt": "checkpoints_shapenetpart_100/best_model.pth",
+            "mce": 3.859694972839271,
+            "clean": 0.7130016446182902,
+            "ckpt_matched": false
+          },
+          "tier_values": [
+            0.16673478756228163,
+            0.20972777901226908,
+            0.22184605216582406
+          ]
+        },
+        "sigma": {
+          "status": "pending",
+          "reason": "无排期产物（未定义对应 json）",
+          "files": [],
+          "files_used": [],
+          "files_missing": [],
+          "clean": null,
+          "axes": {},
+          "clean_delta_pp": null,
+          "tier_deltas": null
+        },
+        "dctaug": {
+          "status": "pending",
+          "reason": "无排期产物（未定义对应 json）",
+          "files": [],
+          "files_used": [],
+          "files_missing": [],
+          "clean": null,
+          "axes": {},
+          "clean_delta_pp": null,
+          "tier_deltas": null
+        },
+        "flagship": {
+          "status": "ok",
+          "files": [
+            "shapenetpart_miou_v2.json"
+          ],
+          "files_used": [
+            "shapenetpart_miou_v2.json"
+          ],
+          "files_missing": [],
+          "fallback_used": false,
+          "n_files": 1,
+          "clean": 0.8312980613305305,
+          "axes": {},
+          "ckpts": [
+            "checkpoints_shapenetpart_v2/best_model.pth"
+          ],
+          "sigma": 0.05,
+          "dct_augment": null,
+          "class_miou": 0.8110967323634741,
+          "clean_delta_pp": 0.22444902082422447,
+          "tier_deltas": null,
+          "producer": "S链",
+          "tier_values": null
+        }
+      },
+      "mce_unmatched": [
+        "shapenetc_mce.json"
+      ],
+      "hardest_tiers": [
+        [
+          "add_local",
+          "s5"
+        ],
+        [
+          "drop_local",
+          "s5"
+        ],
+        [
+          "drop_global",
+          "s5"
+        ]
+      ],
+      "direction": {
+        "arm": "flagship",
+        "mean_delta_pp": 0.22444902082422447,
+        "arrow": "→"
+      },
+      "tta": []
+    }
+  },
+  "table2": [
+    {
+      "task": "mn40",
+      "arm": "sigma",
+      "label": "σ臂",
+      "overhead": "0（σ 是训练期体素化参数，推理零开销）",
+      "clean_gain_pp": 2.0250896057347756,
+      "hardest_gain_pp": 13.992433293508563,
+      "status": "ok",
+      "producer": null
+    },
+    {
+      "task": "mn40",
+      "arm": "dctaug",
+      "label": "DCTAug臂",
+      "overhead": "0（仅训练期频域增强，推理路径不变）",
+      "clean_gain_pp": 1.8458781362007182,
+      "hardest_gain_pp": 11.732377538829155,
+      "status": "ok",
+      "producer": null
+    },
+    {
+      "task": "mn40",
+      "arm": "tta",
+      "label": "TTA（adaptive_filter_baseline.json→裸基线）",
+      "overhead": "2×（原始 + DCT 低通双前向，logits 平均）",
+      "clean_gain_pp": -0.5376338958740234,
+      "hardest_gain_pp": 4.346999526023864,
+      "status": "ok",
+      "producer": null
+    },
+    {
+      "task": "sonn",
+      "arm": "sigma",
+      "label": "σ臂",
+      "overhead": "0（σ 是训练期体素化参数，推理零开销）",
+      "clean_gain_pp": -0.5551700208188848,
+      "hardest_gain_pp": 4.861593029531961,
+      "status": "ok",
+      "producer": "R链"
+    },
+    {
+      "task": "sonn",
+      "arm": "dctaug",
+      "label": "DCTAug臂",
+      "overhead": "0（仅训练期频域增强，推理路径不变）",
+      "clean_gain_pp": -1.1450381679389388,
+      "hardest_gain_pp": 11.69326856349757,
+      "status": "ok",
+      "producer": "W链"
+    },
+    {
+      "task": "sonn",
+      "arm": "tta",
+      "label": "TTA（sonn_tta_flagship.json→旗舰）",
+      "overhead": "2×（原始 + DCT 低通双前向，logits 平均）",
+      "clean_gain_pp": -0.0346981263011803,
+      "hardest_gain_pp": null,
+      "status": "ok",
+      "producer": "W链"
+    },
+    {
+      "task": "sonn",
+      "arm": "tta",
+      "label": "TTA（sonn_tta_w300.json→DCTAug臂）",
+      "overhead": "2×（原始 + DCT 低通双前向，logits 平均）",
+      "clean_gain_pp": 0.0,
+      "hardest_gain_pp": null,
+      "status": "ok",
+      "producer": "W链"
+    },
+    {
+      "task": "snp",
+      "arm": "sigma",
+      "label": "σ臂",
+      "overhead": "0（σ 是训练期体素化参数，推理零开销）",
+      "clean_gain_pp": null,
+      "hardest_gain_pp": null,
+      "status": "pending",
+      "producer": null
+    },
+    {
+      "task": "snp",
+      "arm": "dctaug",
+      "label": "DCTAug臂",
+      "overhead": "0（仅训练期频域增强，推理路径不变）",
+      "clean_gain_pp": null,
+      "hardest_gain_pp": null,
+      "status": "pending",
+      "producer": null
+    },
+    {
+      "task": "snp",
+      "arm": "tta",
+      "label": "TTA",
+      "overhead": "2×（原始 + DCT 低通双前向，logits 平均）",
+      "clean_gain_pp": null,
+      "hardest_gain_pp": null,
+      "status": "pending",
+      "producer": null
+    }
+  ],
+  "table3": [
+    {
+      "pillar": "sigma",
+      "pillar_name": "柱2 σ 输入低通剂量",
+      "task": "mn40",
+      "status": "已有",
+      "gain": "clean +2.03pp / 最难 +13.99pp",
+      "mechanism": "高斯场体素化的 σ 旋钮：训练/推理共用的输入低通，免费剂量",
+      "substitutability": "推理期频谱滤波/TTA 可部分替代（柱3），零训练成本"
+    },
+    {
+      "pillar": "sigma",
+      "pillar_name": "柱2 σ 输入低通剂量",
+      "task": "sonn",
+      "status": "已有",
+      "gain": "clean -0.56pp / 最难 +4.86pp",
+      "mechanism": "高斯场体素化的 σ 旋钮：训练/推理共用的输入低通，免费剂量",
+      "substitutability": "推理期频谱滤波/TTA 可部分替代（柱3），零训练成本"
+    },
+    {
+      "pillar": "sigma",
+      "pillar_name": "柱2 σ 输入低通剂量",
+      "task": "snp",
+      "status": "pending",
+      "gain": null,
+      "mechanism": "高斯场体素化的 σ 旋钮：训练/推理共用的输入低通，免费剂量",
+      "substitutability": "推理期频谱滤波/TTA 可部分替代（柱3），零训练成本"
+    },
+    {
+      "pillar": "dctaug",
+      "pillar_name": "柱1 DCTAug 频域增强",
+      "task": "mn40",
+      "status": "已有",
+      "gain": "clean +1.85pp / 最难 +11.73pp",
+      "mechanism": "训练期 DCT 频域增强（零推理成本）；旗舰 = DCTAug × σ=0.2",
+      "substitutability": "可被学习式频域增强（SFD-ADNet 等）替代，但其训练成本 +89% vs 本文 +1~2%"
+    },
+    {
+      "pillar": "dctaug",
+      "pillar_name": "柱1 DCTAug 频域增强",
+      "task": "sonn",
+      "status": "已有",
+      "gain": "clean -1.15pp / 最难 +11.69pp",
+      "mechanism": "训练期 DCT 频域增强（零推理成本）；旗舰 = DCTAug × σ=0.2",
+      "substitutability": "可被学习式频域增强（SFD-ADNet 等）替代，但其训练成本 +89% vs 本文 +1~2%"
+    },
+    {
+      "pillar": "dctaug",
+      "pillar_name": "柱1 DCTAug 频域增强",
+      "task": "snp",
+      "status": "已有",
+      "gain": "clean +0.22pp",
+      "mechanism": "训练期 DCT 频域增强（零推理成本）；旗舰 = DCTAug × σ=0.2",
+      "substitutability": "可被学习式频域增强（SFD-ADNet 等）替代，但其训练成本 +89% vs 本文 +1~2%"
+    },
+    {
+      "pillar": "tta",
+      "pillar_name": "柱3 频谱 TTA / 门控",
+      "task": "mn40",
+      "status": "已有",
+      "gain": "clean -0.54pp",
+      "mechanism": "零重训推理增强：原始 + DCT 低通双 view 平均（2×）",
+      "substitutability": "与柱1/柱2 正交可叠加；置信度门控可把 2× 降到 ~1.15×"
+    },
+    {
+      "pillar": "tta",
+      "pillar_name": "柱3 频谱 TTA / 门控",
+      "task": "sonn",
+      "status": "已有",
+      "gain": "clean -0.03pp",
+      "mechanism": "零重训推理增强：原始 + DCT 低通双 view 平均（2×）",
+      "substitutability": "与柱1/柱2 正交可叠加；置信度门控可把 2× 降到 ~1.15×"
+    },
+    {
+      "pillar": "tta",
+      "pillar_name": "柱3 频谱 TTA / 门控",
+      "task": "snp",
+      "status": "pending",
+      "gain": null,
+      "mechanism": "零重训推理增强：原始 + DCT 低通双 view 平均（2×）",
+      "substitutability": "与柱1/柱2 正交可叠加；置信度门控可把 2× 降到 ~1.15×"
+    }
+  ],
+  "missing": [],
+  "unparsed": []
+}

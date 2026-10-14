@@ -1,0 +1,9 @@
+Epoch   0 | train_loss=4.9236 train_acc=30.00% test_acc=100.00% lr=0.00e+00 time=3s
+
+===== rrs_flag_test =====
+Best: 100.00% at epoch 0
+Params: 17,140,967
+Grid: 32³
+Backbone: small
+Batch: 8
+Time: 3s

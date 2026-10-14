@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>3D Sigma参数可视化 - 纯Canvas版</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, sans-serif; background: #0a0a1a; color: #fff; overflow: hidden; }
+        .header { background: linear-gradient(135deg, #1a1a3e, #0d0d2b); padding: 12px 20px; border-bottom: 2px solid rgba(0,210,255,0.3); }
+        .header h1 { font-size: 1.4em; background: linear-gradient(90deg, #00d2ff, #3a7bd5); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .main { display: flex; height: calc(100vh - 50px); }
+        .sidebar { width: 280px; background: rgba(20,20,40,0.95); padding: 12px; overflow-y: auto; border-right: 1px solid rgba(255,255,255,0.1); }
+        .section { margin-bottom: 16px; }
+        .section-title { font-size: 0.8em; color: #3a7bd5; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(58,123,213,0.3); }
+        .control-group { margin-bottom: 10px; }
+        .control-label { display: block; font-size: 0.75em; color: #a0a0b0; margin-bottom: 3px; }
+        .slider-row { display: flex; align-items: center; gap: 6px; }
+        input[type="range"] { flex: 1; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #2a2a4a, #3a7bd5); outline: none; -webkit-appearance: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #00d2ff; cursor: pointer; }
+        .value-badge { min-width: 45px; padding: 2px 5px; background: rgba(0,210,255,0.2); border-radius: 3px; text-align: center; font-size: 0.8em; color: #00d2ff; }
+        select { width: 100%; padding: 6px; background: rgba(30,30,60,0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.85em; }
+        .btn { width: 100%; padding: 8px; border: none; border-radius: 5px; font-size: 0.85em; cursor: pointer; margin-bottom: 6px; }
+        .btn-primary { background: linear-gradient(90deg, #3a7bd5, #00d2ff); color: #fff; }
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 6px; }
+        .checkbox-item { display: flex; align-items: center; gap: 4px; padding: 4px 6px; background: rgba(255,255,255,0.05); border-radius: 3px; font-size: 0.75em; }
+        .checkbox-item input { accent-color: #00d2ff; }
+        .viewer { flex: 1; position: relative; }
+        #canvas3d { width: 100%; height: 100%; display: block; cursor: grab; }
+        #canvas3d:active { cursor: grabbing; }
+        .info-overlay { position: absolute; top: 10px; left: 10px; background: rgba(10,10,30,0.9); padding: 10px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); pointer-events: none; }
+        .info-title { font-size: 1em; color: #00d2ff; margin-bottom: 6px; }
+        .info-row { display: flex; justify-content: space-between; margin: 3px 0; font-size: 0.8em; }
+        .info-label { color: #808090; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-top: 6px; }
+        .stat-item { background: rgba(255,255,255,0.05); padding: 4px; border-radius: 3px; text-align: center; }
+        .stat-value { font-size: 0.9em; color: #00d2ff; font-weight: bold; }
+        .stat-label { font-size: 0.6em; color: #808090; }
+        .formula-bar { position: absolute; top: 10px; right: 10px; background: rgba(10,10,30,0.9); padding: 10px 12px; border-radius: 6px; border: 1px solid rgba(0,210,255,0.3); pointer-events: none; }
+        .formula { font-size: 0.95em; font-family: 'Times New Roman', serif; color: #00d2ff; }
+        .legend { position: absolute; bottom: 10px; left: 10px; background: rgba(10,10,30,0.9); padding: 8px; border-radius: 6px; pointer-events: none; }
+        .legend-item { display: flex; align-items: center; gap: 5px; margin: 3px 0; font-size: 0.7em; }
+        .legend-color { width: 12px; height: 12px; border-radius: 2px; }
+        .help { position: absolute; bottom: 10px; right: 10px; background: rgba(10,10,30,0.9); padding: 8px; border-radius: 6px; font-size: 0.7em; color: #808090; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>3D Sigma (σ) 参数可视化 - ModelNet40</h1>
+    </div>
+    <div class="main">
+        <div class="sidebar">
+            <div class="section">
+                <div class="section-title">数据选择</div>
+                <select id="sampleSelect">
+                    <option value="0">Airplane (飞机)</option>
+                    <option value="1">Bed (床)</option>
+                    <option value="2">Car (汽车)</option>
+                    <option value="3">Laptop (笔记本)</option>
+                </select>
+            </div>
+            <div class="section">
+                <div class="section-title">Sigma 参数</div>
+                <div class="control-group">
+                    <label class="control-label">σ 值</label>
+                    <div class="slider-row">
+                        <input type="range" id="sigmaSlider" min="0.005" max="0.1" step="0.001" value="0.05">
+                        <span class="value-badge" id="sigmaValue">0.050</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">网格分辨率</label>
+                    <div class="slider-row">
+                        <input type="range" id="gridSlider" min="6" max="128" step="2" value="12">
+                        <span class="value-badge" id="gridValue">12³</span>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <div class="section-title">显示控制</div>
+                <div class="checkbox-group">
+                    <div class="checkbox-item"><input type="checkbox" id="showPoints" checked><label for="showPoints">点云</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="showField" checked><label for="showField">高斯场</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="showAxes" checked><label for="showAxes">坐标轴</label></div>
+                </div>
+            </div>
+            <div class="section">
+                <button class="btn btn-primary" id="resetBtn">重置视角</button>
+            </div>
+        </div>
+        <div class="viewer">
+            <canvas id="canvas3d"></canvas>
+            <div class="formula-bar">
+                <div class="formula">f(d) = exp(-d² / (2σ²))</div>
+            </div>
+            <div class="info-overlay">
+                <div class="info-title" id="className">Airplane</div>
+                <div class="info-row"><span class="info-label">标签:</span><span id="classLabel">0</span></div>
+                <div class="info-row"><span class="info-label">点数:</span><span id="pointCount">1024</span></div>
+                <div class="stats-grid">
+                    <div class="stat-item"><div class="stat-value" id="activeVoxels">-</div><div class="stat-label">激活体素</div></div>
+                    <div class="stat-item"><div class="stat-value" id="sparsity">-</div><div class="stat-label">稀疏度</div></div>
+                </div>
+            </div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color" style="background: #ff6b6b;"></div><span>点云</span></div>
+                <div class="legend-item"><div class="legend-color" style="background: linear-gradient(90deg, #000080, #00ffff, #00ff00, #ffff00, #ff0000);"></div><span>高斯场</span></div>
+            </div>
+            <div class="help">鼠标拖拽旋转 | 滚轮缩放</div>
+        </div>
+    </div>
+
+    <script>
+    const SAMPLES = SAMPLE_DATA_PLACEHOLDER;
+    
+    const canvas = document.getElementById('canvas3d');
+    const ctx = canvas.getContext('2d');
+    
+    let width, height;
+    let rotX = -0.4, rotY = 0.6;
+    let zoom = 200;
+    let dragging = false, lastX, lastY;
+    let sigma = 0.05, gridSize = 12;
+    
+    function resize() {
+        const container = canvas.parentElement;
+        width = container.clientWidth;
+        height = container.clientHeight;
+        canvas.width = width * window.devicePixelRatio;
+        canvas.height = height * window.devicePixelRatio;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    
+    function project(x, y, z) {
+        // 旋转
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        
+        let x1 = x * cosY - z * sinY;
+        let z1 = x * sinY + z * cosY;
+        let y1 = y * cosX - z1 * sinX;
+        let z2 = y * sinX + z1 * cosX;
+        
+        const scale = zoom / (z2 + 4);
+        return {
+            x: width/2 + x1 * scale,
+            y: height/2 + y1 * scale,
+            z: z2,
+            scale: scale
+        };
+    }
+    
+    function getColor(val) {
+        const t = Math.min(val, 1);
+        let r, g, b;
+        if(t < 0.25) { r=0; g=0; b=128+127*(t/0.25); }
+        else if(t < 0.5) { r=0; g=255*((t-0.25)/0.25); b=255; }
+        else if(t < 0.75) { r=255*((t-0.5)/0.25); g=255; b=255*(1-(t-0.5)/0.25); }
+        else { r=255; g=255*(1-(t-0.75)/0.25); b=0; }
+        return `rgb(${Math.floor(r)},${Math.floor(g)},${Math.floor(b)})`;
+    }
+    
+    function draw() {
+        ctx.fillStyle = '#0a0a1a';
+        ctx.fillRect(0, 0, width, height);
+        
+        const s = SAMPLES[parseInt(document.getElementById('sampleSelect').value)];
+        const pts = s.points;
+        
+        // 绘制坐标轴
+        if(document.getElementById('showAxes').checked) {
+            const axes = [
+                {x:1,y:0,z:0, color:'#ff4444', label:'X'},
+                {x:0,y:1,z:0, color:'#44ff44', label:'Y'},
+                {x:0,y:0,z:1, color:'#4444ff', label:'Z'}
+            ];
+            axes.forEach(a => {
+                const p = project(a.x*0.8, a.y*0.8, a.z*0.8);
+                const o = project(0, 0, 0);
+                ctx.strokeStyle = a.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(o.x, o.y);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+                ctx.fillStyle = a.color;
+                ctx.font = '14px sans-serif';
+                ctx.fillText(a.label, p.x+5, p.y-5);
+            });
+        }
+        
+        // 绘制网格平面
+        ctx.strokeStyle = '#202040';
+        ctx.lineWidth = 0.5;
+        for(let i=-1; i<=1; i+=0.2) {
+            const p1 = project(i, -1, -1);
+            const p2 = project(i, -1, 1);
+            ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+            const p3 = project(-1, -1, i);
+            const p4 = project(1, -1, i);
+            ctx.beginPath(); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.stroke();
+        }
+        
+        // 计算高斯场
+        const N = gridSize;
+        const cellSize = 2.0 / N;
+        const offset = -1.0;
+        const voxels = [];
+        
+        for(let z=0; z<N; z++) {
+            for(let y=0; y<N; y++) {
+                for(let x=0; x<N; x++) {
+                    const vx = offset + (x+0.5)*cellSize;
+                    const vy = offset + (y+0.5)*cellSize;
+                    const vz = offset + (z+0.5)*cellSize;
+                    
+                    let minD = Infinity;
+                    for(const p of pts) {
+                        const dx = vx-p[0], dy = vy-p[1], dz = vz-p[2];
+                        const d = Math.sqrt(dx*dx+dy*dy+dz*dz);
+                        if(d < minD) minD = d;
+                    }
+                    
+                    const val = Math.exp(-(minD*minD)/(2*sigma*sigma));
+                    if(val > 0.1) {
+                        const proj = project(vx, vy, vz);
+                        voxels.push({x:vx, y:vy, z:vz, val:val, proj:proj});
+                    }
+                }
+            }
+        }
+        
+        // 按深度排序体素
+        voxels.sort((a, b) => b.proj.z - a.proj.z);
+        
+        // 绘制高斯场体素
+        if(document.getElementById('showField').checked) {
+            voxels.forEach(v => {
+                const size = cellSize * zoom / (v.proj.z + 4) * 0.7;
+                if(size > 1) {
+                    ctx.fillStyle = getColor(v.val);
+                    ctx.globalAlpha = 0.3 + v.val * 0.5;
+                    ctx.fillRect(v.proj.x - size/2, v.proj.y - size/2, size, size);
+                }
+            });
+            ctx.globalAlpha = 1;
+        }
+        
+        // 绘制点云
+        if(document.getElementById('showPoints').checked) {
+            const projected = pts.map((p, i) => {
+                const proj = project(p[0], p[1], p[2]);
+                return {x: p[0], y: p[1], z: p[2], proj: proj, idx: i};
+            });
+            projected.sort((a, b) => b.proj.z - a.proj.z);
+            
+            projected.forEach(p => {
+                const size = Math.max(2, 6 * p.proj.scale / zoom);
+                const t = (p.y + 1) / 2;
+                ctx.fillStyle = `rgb(255, ${Math.floor(80+t*80)}, ${Math.floor(80+(1-t)*80)})`;
+                ctx.beginPath();
+                ctx.arc(p.proj.x, p.proj.y, size, 0, Math.PI*2);
+                ctx.fill();
+            });
+        }
+        
+        // 更新统计
+        document.getElementById('activeVoxels').textContent = voxels.length.toLocaleString();
+        const total = N*N*N;
+        document.getElementById('sparsity').textContent = ((1-voxels.length/total)*100).toFixed(1)+'%';
+    }
+    
+    // 鼠标控制
+    canvas.addEventListener('mousedown', e => { dragging=true; lastX=e.clientX; lastY=e.clientY; });
+    canvas.addEventListener('mousemove', e => {
+        if(!dragging) return;
+        rotY += (e.clientX - lastX) * 0.005;
+        rotX += (e.clientY - lastY) * 0.005;
+        rotX = Math.max(-Math.PI/2, Math.min(Math.PI/2, rotX));
+        lastX = e.clientX; lastY = e.clientY;
+        draw();
+    });
+    canvas.addEventListener('mouseup', () => dragging=false);
+    canvas.addEventListener('mouseleave', () => dragging=false);
+    canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        zoom = Math.max(50, Math.min(900, zoom - e.deltaY*0.5));
+        draw();
+    }, {passive:false});
+    
+    // 控件事件
+    document.getElementById('sigmaSlider').addEventListener('input', e => {
+        sigma = parseFloat(e.target.value);
+        document.getElementById('sigmaValue').textContent = sigma.toFixed(3);
+        draw();
+    });
+    document.getElementById('gridSlider').addEventListener('input', e => {
+        gridSize = parseInt(e.target.value);
+        document.getElementById('gridValue').textContent = gridSize+'³';
+        draw();
+    });
+    document.getElementById('sampleSelect').addEventListener('change', e => {
+        const s = SAMPLES[parseInt(e.target.value)];
+        document.getElementById('className').textContent = s.class.charAt(0).toUpperCase()+s.class.slice(1);
+        document.getElementById('classLabel').textContent = s.label;
+        document.getElementById('pointCount').textContent = s.points.length;
+        draw();
+    });
+    ['showPoints','showField','showAxes'].forEach(id => {
+        document.getElementById(id).addEventListener('change', draw);
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        rotX = -0.4; rotY = 0.6; zoom = 200;
+        draw();
+    });
+    
+    window.addEventListener('resize', () => { resize(); draw(); });
+    resize();
+    
+    // 初始加载
+    const s = SAMPLES[0];
+    document.getElementById('className').textContent = s.class.charAt(0).toUpperCase()+s.class.slice(1);
+    document.getElementById('classLabel').textContent = s.label;
+    document.getElementById('pointCount').textContent = s.points.length;
+    
+    draw();
+    </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+Epoch   0 | loss=0.2520 train_pt_acc=81.77% inst_miou=57.46% cls_miou=38.99% test_pt_acc=64.48% lr=7.50e-04 train=10s epoch=13s peak_mem=892MiB total=13s
+Epoch   1 | loss=0.3467 train_pt_acc=75.54% inst_miou=70.28% cls_miou=46.66% test_pt_acc=78.38% lr=0.00e+00 train=10s epoch=12s peak_mem=892MiB total=26s
+
+===== v21_smoke =====
+Best instance mIoU: 70.28% at epoch 1
+Params: 20,920,316 (head: 3,761,394)
+Grid: 32³  voxel: gaussian σ=0.05
+Backbone: small  Batch: 8
+Peak mem: 892MiB
+Time: 26s (13s/epg avg)

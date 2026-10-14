@@ -1,0 +1,2 @@
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/smoke_scanobjectnn_robustness.json | clean_acc=0.2713 n=2882

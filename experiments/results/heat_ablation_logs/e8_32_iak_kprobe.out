@@ -1,0 +1,2 @@
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/e8_32_iak_kprobe.json | layers=12 | noise_mean=0.5452 rot_mean=0.5275 AUC=0.870 p=3.58e-57 gate=PASS

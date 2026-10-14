@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sigma参数可视化 - 3D-vHeat高斯场体素化</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #a0a0a0;
+        }
+
+        .formula-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .formula {
+            font-size: 1.8em;
+            font-family: 'Times New Roman', serif;
+            color: #00d2ff;
+            margin: 15px 0;
+        }
+
+        .formula-desc {
+            color: #b0b0b0;
+            line-height: 1.8;
+        }
+
+        .control-panel {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .control-label {
+            min-width: 120px;
+            font-weight: 600;
+            color: #3a7bd5;
+        }
+
+        .slider-container {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #3a7bd5, #00d2ff);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .value-display {
+            min-width: 80px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #00d2ff;
+        }
+
+        .viz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .viz-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .viz-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #3a7bd5;
+            border-bottom: 2px solid rgba(58, 123, 213, 0.3);
+            padding-bottom: 10px;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            background: #1a1a2e;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .comparison-section {
+            margin: 40px 0;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comparison-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .comparison-card h4 {
+            color: #00d2ff;
+            margin-bottom: 10px;
+        }
+
+        .comparison-card canvas {
+            height: 200px;
+        }
+
+        .info-box {
+            background: rgba(0, 210, 255, 0.1);
+            border-left: 4px solid #00d2ff;
+            border-radius: 0 10px 10px 0;
+            padding: 20px;
+            margin: 30px 0;
+        }
+
+        .info-box h3 {
+            color: #00d2ff;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-box li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .info-box li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #3a7bd5;
+        }
+
+        .point-cloud-viz {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .point-cloud-item {
+            text-align: center;
+        }
+
+        .point-cloud-item canvas {
+            border-radius: 10px;
+        }
+
+        .point-cloud-item p {
+            margin-top: 10px;
+            color: #a0a0a0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            color: #606060;
+            font-size: 0.9em;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #3a7bd5, #00d2ff);
+            color: #fff;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 210, 255, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sigma (σ) 参数可视化</h1>
+            <p class="subtitle">3D-vHeat 高斯距离场体素化参数演示</p>
+        </header>
+
+        <div class="formula-box">
+            <div class="formula">f(d) = exp(-d² / (2σ²))</div>
+            <p class="formula-desc">
+                其中 <strong>d</strong> 是体素中心到最近点云点的距离，<strong>σ</strong> 是高斯函数的标准差<br>
+                σ 控制距离场的衰减速度：σ 越大，衰减越慢；σ 越小，衰减越快
+            </p>
+        </div>
+
+        <div class="control-panel">
+            <div class="control-row">
+                <span class="control-label">Sigma (σ) 值:</span>
+                <div class="slider-container">
+                    <input type="range" id="sigmaSlider" min="0.01" max="0.2" step="0.005" value="0.05">
+                </div>
+                <span class="value-display" id="sigmaValue">0.05</span>
+            </div>
+            <div class="control-row">
+                <span class="control-label">体素网格大小:</span>
+                <div class="slider-container">
+                    <input type="range" id="gridSlider" min="8" max="64" step="8" value="32">
+                </div>
+                <span class="value-display" id="gridValue">32</span>
+            </div>
+        </div>
+
+        <div class="viz-grid">
+            <div class="viz-card">
+                <h3 class="viz-title">1D 高斯函数曲线</h3>
+                <canvas id="gaussianCurve" width="500" height="300"></canvas>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #00d2ff;"></div>
+                        <span>当前 σ</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: rgba(255, 255, 255, 0.3);"></div>
+                        <span>参考 (σ=0.05)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="viz-card">
+                <h3 class="viz-title">2D 高斯场热力图</h3>
+                <canvas id="heatmap" width="500" height="300"></canvas>
+                <p style="text-align: center; color: #a0a0a0; margin-top: 10px;">
+                    颜色深度表示体素值（蓝→青→绿→黄→红）
+                </p>
+            </div>
+        </div>
+
+        <div class="viz-card" style="margin: 30px 0;">
+            <h3 class="viz-title">3D 点云到高斯场映射</h3>
+            <div class="point-cloud-viz">
+                <div class="point-cloud-item">
+                    <canvas id="pointCloud2D" width="300" height="300"></canvas>
+                    <p>2D 点云与体素网格</p>
+                </div>
+                <div class="point-cloud-item">
+                    <canvas id="gaussianField2D" width="300" height="300"></canvas>
+                    <p>生成的高斯距离场</p>
+                </div>
+                <div class="point-cloud-item">
+                    <canvas id="mask2D" width="300" height="300"></canvas>
+                    <p>有效体素掩码 (d < 3σ)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="comparison-section">
+            <h2 class="viz-title" style="text-align: center;">不同 Sigma 值对比</h2>
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <h4>σ = 0.03 (小)</h4>
+                    <canvas id="comp1" width="300" height="200"></canvas>
+                    <p style="color: #a0a0a0; font-size: 0.85em; margin-top: 10px;">
+                        衰减快，边界锐利，体素稀疏
+                    </p>
+                </div>
+                <div class="comparison-card">
+                    <h4>σ = 0.05 (默认)</h4>
+                    <canvas id="comp2" width="300" height="200"></canvas>
+                    <p style="color: #a0a0a0; font-size: 0.85em; margin-top: 10px;">
+                        平衡效果，最佳实验结果
+                    </p>
+                </div>
+                <div class="comparison-card">
+                    <h4>σ = 0.1 (大)</h4>
+                    <canvas id="comp3" width="300" height="200"></canvas>
+                    <p style="color: #a0a0a0; font-size: 0.85em; margin-top: 10px;">
+                        衰减慢，边界模糊，体素密集
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>Sigma 参数的关键影响</h3>
+            <ul>
+                <li><strong>Mask 范围计算:</strong> 有效体素掩码使用 d < 3σ 作为阈值（覆盖约 99.7% 高斯分布）</li>
+                <li><strong>体素值衰减:</strong> σ 越大，距离相同的体素获得更高的值</li>
+                <li><strong>稀疏性控制:</strong> σ 越小，稀疏性越强，只有靠近表面的体素被激活</li>
+                <li><strong>实验最优值:</strong> 在 ModelNet40 分类任务中，σ=0.05 达到 79.52% 准确率</li>
+            </ul>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn" onclick="setSigma(0.03)">小 σ (0.03)</button>
+            <button class="btn" onclick="setSigma(0.05)">默认 σ (0.05)</button>
+            <button class="btn" onclick="setSigma(0.1)">大 σ (0.1)</button>
+            <button class="btn" onclick="animateSigma()">动画演示</button>
+        </div>
+
+        <footer>
+            <p>3D-vHeat 项目 | 高斯场体素化可视化演示</p>
+        </footer>
+    </div>
+
+    <script>
+        // 全局变量
+        let sigma = 0.05;
+        let gridSize = 32;
+        let animationId = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            const sigmaSlider = document.getElementById('sigmaSlider');
+            const gridSlider = document.getElementById('gridSlider');
+
+            sigmaSlider.addEventListener('input', (e) => {
+                sigma = parseFloat(e.target.value);
+                document.getElementById('sigmaValue').textContent = sigma.toFixed(3);
+                drawAll();
+            });
+
+            gridSlider.addEventListener('input', (e) => {
+                gridSize = parseInt(e.target.value);
+                document.getElementById('gridValue').textContent = gridSize;
+                drawAll();
+            });
+
+            drawAll();
+        });
+
+        function drawAll() {
+            drawGaussianCurve();
+            drawHeatmap();
+            drawPointCloud();
+            drawComparison();
+        }
+
+        // 高斯函数
+        function gaussian(d, sigma) {
+            return Math.exp(-(d * d) / (2 * sigma * sigma));
+        }
+
+        // 颜色映射：值 -> 颜色
+        function valueToColor(value) {
+            if (value < 0.1) return `rgba(10, 10, 50, 1)`;
+            
+            const t = Math.min(value, 1);
+            let r, g, b;
+            
+            if (t < 0.25) {
+                const s = t / 0.25;
+                r = 0;
+                g = 0;
+                b = Math.floor(128 + 127 * s);
+            } else if (t < 0.5) {
+                const s = (t - 0.25) / 0.25;
+                r = 0;
+                g = Math.floor(255 * s);
+                b = 255;
+            } else if (t < 0.75) {
+                const s = (t - 0.5) / 0.25;
+                r = Math.floor(255 * s);
+                g = 255;
+                b = Math.floor(255 * (1 - s));
+            } else {
+                const s = (t - 0.75) / 0.25;
+                r = 255;
+                g = Math.floor(255 * (1 - s));
+                b = 0;
+            }
+            
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        // 绘制1D高斯曲线
+        function drawGaussianCurve() {
+            const canvas = document.getElementById('gaussianCurve');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(0, 0, width, height);
+            
+            // 坐标轴
+            ctx.strokeStyle = '#404060';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(50, height - 30);
+            ctx.lineTo(width - 20, height - 30);
+            ctx.moveTo(50, height - 30);
+            ctx.lineTo(50, 20);
+            ctx.stroke();
+            
+            // 标签
+            ctx.fillStyle = '#808080';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('距离 d', width / 2, height - 10);
+            ctx.save();
+            ctx.translate(15, height / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('f(d) 值', 0, 0);
+            ctx.restore();
+            
+            const plotWidth = width - 70;
+            const plotHeight = height - 50;
+            const startX = 50;
+            const startY = height - 30;
+            
+            // 参考曲线 (sigma=0.05)
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i <= plotWidth; i++) {
+                const d = (i / plotWidth) * 0.3;
+                const y = gaussian(d, 0.05);
+                const px = startX + i;
+                const py = startY - y * plotHeight;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            
+            // 当前曲线
+            ctx.strokeStyle = '#00d2ff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let i = 0; i <= plotWidth; i++) {
+                const d = (i / plotWidth) * 0.3;
+                const y = gaussian(d, sigma);
+                const px = startX + i;
+                const py = startY - y * plotHeight;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            
+            // 标记3σ位置
+            const threeSigmaPos = (3 * sigma / 0.3) * plotWidth;
+            if (threeSigmaPos < plotWidth) {
+                ctx.strokeStyle = '#ff6b6b';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(startX + threeSigmaPos, startY);
+                ctx.lineTo(startX + threeSigmaPos, startY - plotHeight);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#ff6b6b';
+                ctx.fillText(`3σ=${(3 * sigma).toFixed(2)}`, startX + threeSigmaPos, startY - plotHeight - 5);
+            }
+        }
+
+        // 绘制2D热力图
+        function drawHeatmap() {
+            const canvas = document.getElementById('heatmap');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(0, 0, width, height);
+            
+            // 模拟几个点
+            const points = [
+                { x: 0.3, y: 0.4 },
+                { x: 0.6, y: 0.5 },
+                { x: 0.5, y: 0.7 },
+                { x: 0.2, y: 0.8 }
+            ];
+            
+            const resolution = 100;
+            const cellWidth = width / resolution;
+            const cellHeight = height / resolution;
+            
+            for (let i = 0; i < resolution; i++) {
+                for (let j = 0; j < resolution; j++) {
+                    const px = i / resolution;
+                    const py = j / resolution;
+                    
+                    let minDist = Infinity;
+                    for (const p of points) {
+                        const dist = Math.sqrt((px - p.x) ** 2 + (py - p.y) ** 2);
+                        minDist = Math.min(minDist, dist);
+                    }
+                    
+                    const value = gaussian(minDist, sigma);
+                    ctx.fillStyle = valueToColor(value);
+                    ctx.fillRect(i * cellWidth, j * cellHeight, cellWidth + 1, cellHeight + 1);
+                }
+            }
+            
+            // 绘制点
+            ctx.fillStyle = '#fff';
+            for (const p of points) {
+                ctx.beginPath();
+                ctx.arc(p.x * width, p.y * height, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // 绘制点云和高斯场
+        function drawPointCloud() {
+            const pcCanvas = document.getElementById('pointCloud2D');
+            const gfCanvas = document.getElementById('gaussianField2D');
+            const maskCanvas = document.getElementById('mask2D');
+            
+            const pcCtx = pcCanvas.getContext('2d');
+            const gfCtx = gfCanvas.getContext('2d');
+            const maskCtx = maskCanvas.getContext('2d');
+            
+            const size = 300;
+            
+            // 生成随机点（形成一个简单的形状）
+            const points = [];
+            const numPoints = 30;
+            
+            // 生成一个圆形轮廓的点
+            for (let i = 0; i < numPoints; i++) {
+                const angle = (i / numPoints) * Math.PI * 2;
+                const r = 0.3 + Math.random() * 0.05;
+                points.push({
+                    x: 0.5 + r * Math.cos(angle),
+                    y: 0.5 + r * Math.sin(angle)
+                });
+            }
+            
+            // 清空画布
+            [pcCtx, gfCtx, maskCtx].forEach(ctx => {
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fillRect(0, 0, size, size);
+            });
+            
+            // 绘制网格
+            pcCtx.strokeStyle = '#303050';
+            pcCtx.lineWidth = 1;
+            const gridStep = size / gridSize;
+            for (let i = 0; i <= gridSize; i++) {
+                pcCtx.beginPath();
+                pcCtx.moveTo(i * gridStep, 0);
+                pcCtx.lineTo(i * gridStep, size);
+                pcCtx.stroke();
+                pcCtx.beginPath();
+                pcCtx.moveTo(0, i * gridStep);
+                pcCtx.lineTo(size, i * gridStep);
+                pcCtx.stroke();
+            }
+            
+            // 绘制点
+            pcCtx.fillStyle = '#ff6b6b';
+            for (const p of points) {
+                pcCtx.beginPath();
+                pcCtx.arc(p.x * size, p.y * size, 4, 0, Math.PI * 2);
+                pcCtx.fill();
+            }
+            
+            // 绘制高斯场
+            const resolution = size;
+            for (let i = 0; i < resolution; i++) {
+                for (let j = 0; j < resolution; j++) {
+                    const px = i / resolution;
+                    const py = j / resolution;
+                    
+                    let minDist = Infinity;
+                    for (const p of points) {
+                        const dist = Math.sqrt((px - p.x) ** 2 + (py - p.y) ** 2);
+                        minDist = Math.min(minDist, dist);
+                    }
+                    
+                    const value = gaussian(minDist, sigma);
+                    gfCtx.fillStyle = valueToColor(value);
+                    gfCtx.fillRect(i, j, 1, 1);
+                }
+            }
+            
+            // 绘制掩码
+            for (let i = 0; i < resolution; i++) {
+                for (let j = 0; j < resolution; j++) {
+                    const px = i / resolution;
+                    const py = j / resolution;
+                    
+                    let minDist = Infinity;
+                    for (const p of points) {
+                        const dist = Math.sqrt((px - p.x) ** 2 + (py - p.y) ** 2);
+                        minDist = Math.min(minDist, dist);
+                    }
+                    
+                    if (minDist < 3 * sigma) {
+                        const value = gaussian(minDist, sigma);
+                        maskCtx.fillStyle = valueToColor(value);
+                        maskCtx.fillRect(i, j, 1, 1);
+                    }
+                }
+            }
+            
+            // 在掩码图上画3σ边界
+            maskCtx.strokeStyle = '#ff6b6b';
+            maskCtx.lineWidth = 2;
+            for (const p of points) {
+                maskCtx.beginPath();
+                maskCtx.arc(p.x * size, p.y * size, 3 * sigma * size, 0, Math.PI * 2);
+                maskCtx.stroke();
+            }
+        }
+
+        // 绘制对比图
+        function drawComparison() {
+            const sigmas = [0.03, 0.05, 0.1];
+            const canvasIds = ['comp1', 'comp2', 'comp3'];
+            
+            const points = [
+                { x: 0.5, y: 0.5 },
+                { x: 0.3, y: 0.5 },
+                { x: 0.7, y: 0.5 }
+            ];
+            
+            canvasIds.forEach((id, idx) => {
+                const canvas = document.getElementById(id);
+                const ctx = canvas.getContext('2d');
+                const width = canvas.width;
+                const height = canvas.height;
+                
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fillRect(0, 0, width, height);
+                
+                const s = sigmas[idx];
+                const resolution = 100;
+                
+                for (let i = 0; i < resolution; i++) {
+                    for (let j = 0; j < resolution; j++) {
+                        const px = i / resolution;
+                        const py = j / resolution;
+                        
+                        let minDist = Infinity;
+                        for (const p of points) {
+                            const dist = Math.sqrt((px - p.x) ** 2 + (py - p.y) ** 2);
+                            minDist = Math.min(minDist, dist);
+                        }
+                        
+                        const value = gaussian(minDist, s);
+                        ctx.fillStyle = valueToColor(value);
+                        ctx.fillRect(
+                            (i / resolution) * width,
+                            (j / resolution) * height,
+                            width / resolution + 1,
+                            height / resolution + 1
+                        );
+                    }
+                }
+                
+                // 绘制点
+                ctx.fillStyle = '#fff';
+                for (const p of points) {
+                    ctx.beginPath();
+                    ctx.arc(p.x * width, p.y * height, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+
+        // 设置sigma值
+        function setSigma(value) {
+            sigma = value;
+            document.getElementById('sigmaSlider').value = value;
+            document.getElementById('sigmaValue').textContent = value.toFixed(3);
+            drawAll();
+        }
+
+        // 动画演示
+        function animateSigma() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+                return;
+            }
+            
+            let t = 0;
+            const duration = 2000;
+            const startTime = performance.now();
+            
+            function animate(currentTime) {
+                const elapsed = currentTime - startTime;
+                t = (elapsed % duration) / duration;
+                
+                // 使用正弦波让sigma在0.02到0.15之间变化
+                sigma = 0.02 + (Math.sin(t * Math.PI * 2) + 1) * 0.065;
+                
+                document.getElementById('sigmaSlider').value = sigma;
+                document.getElementById('sigmaValue').textContent = sigma.toFixed(3);
+                
+                drawAll();
+                
+                animationId = requestAnimationFrame(animate);
+            }
+            
+            animationId = requestAnimationFrame(animate);
+        }
+    </script>
+</body>
+</html>
