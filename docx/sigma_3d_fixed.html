@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Sigma参数可视化 - ModelNet40</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, sans-serif; background: #0a0a1a; color: #fff; overflow: hidden; }
+        .header { background: linear-gradient(135deg, #1a1a3e, #0d0d2b); padding: 12px 20px; border-bottom: 2px solid rgba(0,210,255,0.3); }
+        .header h1 { font-size: 1.4em; background: linear-gradient(90deg, #00d2ff, #3a7bd5); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .main { display: flex; height: calc(100vh - 50px); }
+        .sidebar { width: 280px; background: rgba(20,20,40,0.95); padding: 12px; overflow-y: auto; border-right: 1px solid rgba(255,255,255,0.1); }
+        .section { margin-bottom: 16px; }
+        .section-title { font-size: 0.8em; color: #3a7bd5; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(58,123,213,0.3); }
+        .control-group { margin-bottom: 10px; }
+        .control-label { display: block; font-size: 0.75em; color: #a0a0b0; margin-bottom: 3px; }
+        .slider-row { display: flex; align-items: center; gap: 6px; }
+        input[type="range"] { flex: 1; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #2a2a4a, #3a7bd5); outline: none; -webkit-appearance: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #00d2ff; cursor: pointer; }
+        .value-badge { min-width: 45px; padding: 2px 5px; background: rgba(0,210,255,0.2); border-radius: 3px; text-align: center; font-size: 0.8em; color: #00d2ff; }
+        select { width: 100%; padding: 6px; background: rgba(30,30,60,0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.85em; }
+        .btn { width: 100%; padding: 8px; border: none; border-radius: 5px; font-size: 0.85em; cursor: pointer; margin-bottom: 6px; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(90deg, #3a7bd5, #00d2ff); color: #fff; }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 6px; }
+        .checkbox-item { display: flex; align-items: center; gap: 4px; padding: 4px 6px; background: rgba(255,255,255,0.05); border-radius: 3px; font-size: 0.75em; }
+        .checkbox-item input { accent-color: #00d2ff; }
+        .viewer { flex: 1; position: relative; background: #0a0a1a; }
+        #canvas3d { width: 100%; height: 100%; display: block; }
+        .info-overlay { position: absolute; top: 10px; left: 10px; background: rgba(10,10,30,0.9); padding: 10px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); }
+        .info-title { font-size: 1em; color: #00d2ff; margin-bottom: 6px; }
+        .info-row { display: flex; justify-content: space-between; margin: 3px 0; font-size: 0.8em; }
+        .info-label { color: #808090; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-top: 6px; }
+        .stat-item { background: rgba(255,255,255,0.05); padding: 4px; border-radius: 3px; text-align: center; }
+        .stat-value { font-size: 0.9em; color: #00d2ff; font-weight: bold; }
+        .stat-label { font-size: 0.6em; color: #808090; }
+        .formula-bar { position: absolute; top: 10px; right: 10px; background: rgba(10,10,30,0.9); padding: 10px 12px; border-radius: 6px; border: 1px solid rgba(0,210,255,0.3); }
+        .formula { font-size: 0.95em; font-family: 'Times New Roman', serif; color: #00d2ff; }
+        .formula-desc { font-size: 0.7em; color: #808090; margin-top: 3px; }
+        .legend { position: absolute; bottom: 10px; left: 10px; background: rgba(10,10,30,0.9); padding: 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); }
+        .legend-title { font-size: 0.7em; color: #808090; margin-bottom: 4px; }
+        .legend-item { display: flex; align-items: center; gap: 5px; margin: 3px 0; font-size: 0.7em; }
+        .legend-color { width: 12px; height: 12px; border-radius: 2px; }
+        .color-mode { display: flex; gap: 4px; margin-top: 6px; }
+        .color-btn { flex: 1; padding: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #fff; border-radius: 3px; cursor: pointer; font-size: 0.65em; }
+        .color-btn.active { background: rgba(0,210,255,0.3); border-color: #00d2ff; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>3D Sigma (σ) 参数可视化 - ModelNet40 点云高斯场</h1>
+    </div>
+    <div class="main">
+        <div class="sidebar">
+            <div class="section">
+                <div class="section-title">数据选择</div>
+                <select id="sampleSelect">
+                    <option value="0">Airplane (飞机)</option>
+                    <option value="1">Bed (床)</option>
+                    <option value="2">Car (汽车)</option>
+                    <option value="3">Laptop (笔记本)</option>
+                </select>
+            </div>
+            <div class="section">
+                <div class="section-title">Sigma 参数</div>
+                <div class="control-group">
+                    <label class="control-label">σ 值 (高斯标准差)</label>
+                    <div class="slider-row">
+                        <input type="range" id="sigmaSlider" min="0.02" max="0.25" step="0.005" value="0.08">
+                        <span class="value-badge" id="sigmaValue">0.080</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">网格分辨率</label>
+                    <div class="slider-row">
+                        <input type="range" id="gridSlider" min="8" max="40" step="4" value="20">
+                        <span class="value-badge" id="gridValue">20³</span>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <div class="section-title">显示控制</div>
+                <div class="checkbox-group">
+                    <div class="checkbox-item"><input type="checkbox" id="showPoints" checked><label for="showPoints">点云</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="showField" checked><label for="showField">高斯场</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="showMask"><label for="showMask">掩码</label></div>
+                    <div class="checkbox-item"><input type="checkbox" id="showAxes" checked><label for="showAxes">坐标轴</label></div>
+                </div>
+            </div>
+            <div class="section">
+                <div class="section-title">着色</div>
+                <div class="color-mode">
+                    <button class="color-btn active" data-color="heatmap">热力图</button>
+                    <button class="color-btn" data-color="blue">蓝色</button>
+                    <button class="color-btn" data-color="rainbow">彩虹</button>
+                </div>
+            </div>
+            <div class="section">
+                <button class="btn btn-primary" id="animateBtn">动画演示 σ</button>
+                <button class="btn btn-secondary" id="resetBtn">重置视角</button>
+            </div>
+        </div>
+        <div class="viewer">
+            <canvas id="canvas3d"></canvas>
+            <div class="formula-bar">
+                <div class="formula">f(d) = exp(-d² / (2σ²))</div>
+                <div class="formula-desc">体素值 = 高斯衰减的最近距离</div>
+            </div>
+            <div class="info-overlay">
+                <div class="info-title" id="className">Airplane</div>
+                <div class="info-row"><span class="info-label">标签:</span><span id="classLabel">0</span></div>
+                <div class="info-row"><span class="info-label">点数:</span><span id="pointCount">512</span></div>
+                <div class="stats-grid">
+                    <div class="stat-item"><div class="stat-value" id="activeVoxels">-</div><div class="stat-label">激活体素</div></div>
+                    <div class="stat-item"><div class="stat-value" id="sparsity">-</div><div class="stat-label">稀疏度</div></div>
+                    <div class="stat-item"><div class="stat-value" id="maskRange">-</div><div class="stat-label">3σ 范围</div></div>
+                    <div class="stat-item"><div class="stat-value" id="totalVoxels">-</div><div class="stat-label">总休素</div></div>
+                </div>
+            </div>
+            <div class="legend">
+                <div class="legend-title">图例</div>
+                <div class="legend-item"><div class="legend-color" style="background: #ff6b6b;"></div><span>点云</span></div>
+                <div class="legend-item"><div class="legend-color" style="background: linear-gradient(90deg, #000080, #00ffff, #00ff00, #ffff00, #ff0000);"></div><span>高斯场</span></div>
+                <div class="legend-item"><div class="legend-color" style="background: rgba(0,255,100,0.5);"></div><span>3σ 掩码</span></div>
+            </div>
+        </div>
+    </div>
+    <script>
+    const SAMPLES = DATA_PLACEHOLDER;
+    
+    let scene, camera, renderer, controls;
+    let pointCloud, gaussianField, maskVoxels, axesHelper;
+    let sigma = 0.08, gridSize = 20, colorMode = 'heatmap';
+    let isAnimating = false, animId = null;
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        init();
+        loadSample(0);
+    });
+    
+    function init() {
+        const canvas = document.getElementById('canvas3d');
+        const container = canvas.parentElement;
+        
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a1a);
+        
+        camera = new THREE.PerspectiveCamera(50, container.clientWidth/container.clientHeight, 0.01, 100);
+        camera.position.set(2, 1.5, 2);
+        camera.lookAt(0, 0, 0);
+        
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        
+        scene.add(new THREE.AmbientLight(0x606080, 0.8));
+        const dl = new THREE.DirectionalLight(0xffffff, 1.0);
+        dl.position.set(5, 10, 7);
+        scene.add(dl);
+        const dl2 = new THREE.DirectionalLight(0x8888ff, 0.3);
+        dl2.position.set(-5, -5, -5);
+        scene.add(dl2);
+        
+        axesHelper = new THREE.AxesHelper(1.2);
+        scene.add(axesHelper);
+        
+        // 网格辅助线
+        const gridHelper = new THREE.GridHelper(2, 10, 0x202040, 0x151530);
+        gridHelper.position.y = -1;
+        scene.add(gridHelper);
+        
+        setupControls(canvas);
+        animate();
+    }
+    
+    function setupControls(canvas) {
+        let drag = false, prev = {x:0,y:0};
+        let sph = {r:3.5, theta:Math.PI/4, phi:Math.PI/3};
+        
+        function updateCam() {
+            camera.position.x = sph.r * Math.sin(sph.phi) * Math.cos(sph.theta);
+            camera.position.y = sph.r * Math.cos(sph.phi);
+            camera.position.z = sph.r * Math.sin(sph.phi) * Math.sin(sph.theta);
+            camera.lookAt(0, 0, 0);
+        }
+        updateCam();
+        
+        canvas.addEventListener('mousedown', e => { drag=true; prev={x:e.clientX,y:e.clientY}; });
+        canvas.addEventListener('mousemove', e => {
+            if(!drag) return;
+            sph.theta -= (e.clientX-prev.x)*0.008;
+            sph.phi = Math.max(0.1, Math.min(Math.PI-0.1, sph.phi+(e.clientY-prev.y)*0.008));
+            updateCam();
+            prev={x:e.clientX,y:e.clientY};
+        });
+        canvas.addEventListener('mouseup', ()=>drag=false);
+        canvas.addEventListener('mouseleave', ()=>drag=false);
+        canvas.addEventListener('wheel', e => {
+            e.preventDefault();
+            sph.r = Math.max(1.5, Math.min(10, sph.r+e.deltaY*0.005));
+            updateCam();
+        }, {passive:false});
+        
+        window.resetCamera = () => { sph={r:3.5,theta:Math.PI/4,phi:Math.PI/3}; updateCam(); };
+        
+        document.getElementById('sigmaSlider').addEventListener('input', e => {
+            sigma = parseFloat(e.target.value);
+            document.getElementById('sigmaValue').textContent = sigma.toFixed(3);
+            updateViz();
+        });
+        document.getElementById('gridSlider').addEventListener('input', e => {
+            gridSize = parseInt(e.target.value);
+            document.getElementById('gridValue').textContent = gridSize+'³';
+            updateViz();
+        });
+        document.getElementById('sampleSelect').addEventListener('change', e => loadSample(parseInt(e.target.value)));
+        ['showPoints','showField','showMask','showAxes'].forEach(id => {
+            document.getElementById(id).addEventListener('change', updateVis);
+        });
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+                document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('active'));
+                e.target.classList.add('active');
+                colorMode = e.target.dataset.color;
+                updateViz();
+            });
+        });
+        document.getElementById('animateBtn').addEventListener('click', toggleAnim);
+        document.getElementById('resetBtn').addEventListener('click', ()=>window.resetCamera());
+        
+        window.addEventListener('resize', () => {
+            const c = renderer.domElement.parentElement;
+            camera.aspect = c.clientWidth/c.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(c.clientWidth, c.clientHeight);
+        });
+    }
+    
+    function loadSample(idx) {
+        const s = SAMPLES[idx];
+        document.getElementById('className').textContent = s.class.charAt(0).toUpperCase()+s.class.slice(1);
+        document.getElementById('classLabel').textContent = s.label;
+        document.getElementById('pointCount').textContent = s.points.length;
+        updateViz();
+    }
+    
+    function updateViz() {
+        // 清除旧对象
+        if(pointCloud) { scene.remove(pointCloud); pointCloud.geometry.dispose(); }
+        if(gaussianField) { scene.remove(gaussianField); }
+        if(maskVoxels) { scene.remove(maskVoxels); }
+        
+        const s = SAMPLES[parseInt(document.getElementById('sampleSelect').value)];
+        const pts = s.points;
+        
+        // === 点云 ===
+        const geo = new THREE.BufferGeometry();
+        const positions = new Float32Array(pts.length * 3);
+        const colors = new Float32Array(pts.length * 3);
+        
+        pts.forEach((p, i) => {
+            positions[i*3] = p[0];
+            positions[i*3+1] = p[1];
+            positions[i*3+2] = p[2];
+            // 根据y值着色
+            const t = (p[1] + 1) / 2;
+            colors[i*3] = 1.0;
+            colors[i*3+1] = 0.3 + t * 0.4;
+            colors[i*3+2] = 0.3 + (1-t) * 0.4;
+        });
+        
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        
+        pointCloud = new THREE.Points(geo, new THREE.PointsMaterial({
+            size: 0.04,
+            vertexColors: true,
+            sizeAttenuation: true
+        }));
+        scene.add(pointCloud);
+        
+        // === 高斯场 ===
+        const N = gridSize;
+        const cellSize = 2.0 / N;
+        const offset = -1.0;
+        
+        const fieldGroup = new THREE.Group();
+        let activeCount = 0;
+        
+        for(let z=0; z<N; z++) {
+            for(let y=0; y<N; y++) {
+                for(let x=0; x<N; x++) {
+                    const vx = offset + (x+0.5)*cellSize;
+                    const vy = offset + (y+0.5)*cellSize;
+                    const vz = offset + (z+0.5)*cellSize;
+                    
+                    let minD = Infinity;
+                    for(const p of pts) {
+                        const dx = vx-p[0], dy = vy-p[1], dz = vz-p[2];
+                        const d = Math.sqrt(dx*dx+dy*dy+dz*dz);
+                        if(d < minD) minD = d;
+                    }
+                    
+                    const val = Math.exp(-(minD*minD)/(2*sigma*sigma));
+                    
+                    if(val > 0.08) {
+                        const geo = new THREE.BoxGeometry(cellSize*0.8, cellSize*0.8, cellSize*0.8);
+                        const color = getColor(val);
+                        const mat = new THREE.MeshPhongMaterial({
+                            color: color,
+                            transparent: true,
+                            opacity: 0.2 + val * 0.6
+                        });
+                        const cube = new THREE.Mesh(geo, mat);
+                        cube.position.set(vx, vy, vz);
+                        fieldGroup.add(cube);
+                    }
+                    
+                    if(minD < 3*sigma) activeCount++;
+                }
+            }
+        }
+        
+        gaussianField = fieldGroup;
+        scene.add(gaussianField);
+        
+        // === 掩码 ===
+        const maskGroup = new THREE.Group();
+        const spriteMat = new THREE.SpriteMaterial({color:0x00ff64, transparent:true, opacity:0.25});
+        const step = Math.max(1, Math.floor(activeCount/400));
+        let cnt = 0;
+        
+        for(let z=0; z<N; z++) {
+            for(let y=0; y<N; y++) {
+                for(let x=0; x<N; x++) {
+                    const vx = offset + (x+0.5)*cellSize;
+                    const vy = offset + (y+0.5)*cellSize;
+                    const vz = offset + (z+0.5)*cellSize;
+                    
+                    let minD = Infinity;
+                    for(const p of pts) {
+                        const dx = vx-p[0], dy = vy-p[1], dz = vz-p[2];
+                        const d = Math.sqrt(dx*dx+dy*dy+dz*dz);
+                        if(d < minD) minD = d;
+                    }
+                    
+                    if(minD < 3*sigma && cnt%step===0) {
+                        const sp = new THREE.Sprite(spriteMat.clone());
+                        sp.position.set(vx, vy, vz);
+                        sp.scale.set(cellSize*0.3, cellSize*0.3, 1);
+                        maskGroup.add(sp);
+                    }
+                    cnt++;
+                }
+            }
+        }
+        
+        maskVoxels = maskGroup;
+        scene.add(maskVoxels);
+        
+        // 统计
+        const total = N*N*N;
+        document.getElementById('activeVoxels').textContent = activeCount.toLocaleString();
+        document.getElementById('sparsity').textContent = ((1-activeCount/total)*100).toFixed(1)+'%';
+        document.getElementById('maskRange').textContent = (3*sigma).toFixed(3);
+        document.getElementById('totalVoxels').textContent = total.toLocaleString();
+        
+        updateVis();
+    }
+    
+    function getColor(v) {
+        const t = Math.min(v, 1);
+        if(colorMode === 'heatmap') {
+            if(t<0.25) return new THREE.Color(0, 0, 0.5+0.5*(t/0.25));
+            if(t<0.5) return new THREE.Color(0, (t-0.25)/0.25, 1);
+            if(t<0.75) return new THREE.Color((t-0.5)/0.25, 1, 1-(t-0.5)/0.25);
+            return new THREE.Color(1, 1-(t-0.75)/0.25, 0);
+        }
+        if(colorMode === 'blue') return new THREE.Color(0, 0.4+v*0.4, 1);
+        return new THREE.Color().setHSL((1-v)*0.7, 1, 0.5);
+    }
+    
+    function updateVis() {
+        if(pointCloud) pointCloud.visible = document.getElementById('showPoints').checked;
+        if(gaussianField) gaussianField.visible = document.getElementById('showField').checked;
+        if(maskVoxels) maskVoxels.visible = document.getElementById('showMask').checked;
+        if(axesHelper) axesHelper.visible = document.getElementById('showAxes').checked;
+    }
+    
+    function toggleAnim() {
+        isAnimating = !isAnimating;
+        document.getElementById('animateBtn').textContent = isAnimating ? '停止动画' : '动画演示 σ';
+        if(isAnimating) runAnim();
+        else if(animId) { cancelAnimationFrame(animId); animId=null; }
+    }
+    
+    function runAnim() {
+        if(!isAnimating) return;
+        const t = performance.now()*0.001;
+        sigma = 0.03 + (Math.sin(t*0.8)+1)*0.08;
+        document.getElementById('sigmaSlider').value = sigma;
+        document.getElementById('sigmaValue').textContent = sigma.toFixed(3);
+        updateViz();
+        animId = requestAnimationFrame(runAnim);
+    }
+    
+    function animate() {
+        requestAnimationFrame(animate);
+        renderer.render(scene, camera);
+    }
+    </script>
+</body>
+</html>

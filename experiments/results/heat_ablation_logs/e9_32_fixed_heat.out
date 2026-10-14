@@ -1,0 +1,2 @@
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/e9_32_fixed_heat.json | clean_acc=0.8188 n=1860

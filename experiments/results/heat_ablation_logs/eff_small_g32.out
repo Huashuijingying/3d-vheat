@@ -1,0 +1,4 @@
+✓ CUDA Tiles 加速算子已加载
+bs=1: median=19.73 ms per_sample=19.73 ms peak=219 MB
+bs=16: median=273.74 ms per_sample=17.11 ms peak=1485 MB
+bs=64: median=1327.56 ms per_sample=20.74 ms peak=5716 MB

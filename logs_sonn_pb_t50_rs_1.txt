@@ -1,0 +1,9 @@
+Epoch   0 | train_loss=2.8486 train_acc=21.85% test_acc=27.13% lr=0.00e+00 time=199s
+
+===== sonn_pb_t50_rs_1 =====
+Best: 27.13% at epoch 0
+Params: 17,140,967
+Grid: 32³
+Backbone: small
+Batch: 8
+Time: 199s

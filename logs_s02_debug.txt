@@ -1,0 +1,9 @@
+Epoch   0 | loss=0.1713 train_pt_acc=1.55% inst_miou=0.14% cls_miou=0.02% test_pt_acc=0.42% lr=0.00e+00 train=1s epoch=2s peak_mem=6544MiB total=2s
+
+===== s02_debug =====
+Best instance mIoU: 0.14% at epoch 0
+Params: 20,920,316 (head: 3,761,394)
+Grid: 32³  voxel: gaussian σ=0.2
+Backbone: small  Batch: 8
+Peak mem: 6544MiB
+Time: 2s (2s/epg avg)

@@ -1,0 +1,2 @@
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/e5_dctaug_skip_jitter.json | clean_acc=0.7570 n=1860

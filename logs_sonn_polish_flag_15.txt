@@ -1,0 +1,23 @@
+Epoch   0 | train_loss=1.1627 train_acc=92.42% test_acc=70.47% lr=4.95e-05 time=188s
+Epoch   1 | train_loss=1.0855 train_acc=96.35% test_acc=70.96% lr=4.78e-05 time=376s
+Epoch   2 | train_loss=1.0748 train_acc=96.68% test_acc=70.89% lr=4.52e-05 time=565s
+Epoch   3 | train_loss=1.0696 train_acc=96.85% test_acc=71.65% lr=4.17e-05 time=753s
+Epoch   4 | train_loss=1.0611 train_acc=97.42% test_acc=70.92% lr=3.75e-05 time=941s
+Epoch   5 | train_loss=1.0577 train_acc=97.43% test_acc=71.48% lr=3.27e-05 time=1129s
+Epoch   6 | train_loss=1.0516 train_acc=97.58% test_acc=71.30% lr=2.76e-05 time=1317s
+Epoch   7 | train_loss=1.0486 train_acc=97.89% test_acc=71.96% lr=2.24e-05 time=1505s
+Epoch   8 | train_loss=1.0491 train_acc=97.63% test_acc=71.96% lr=1.73e-05 time=1693s
+Epoch   9 | train_loss=1.0423 train_acc=97.87% test_acc=72.62% lr=1.25e-05 time=1881s
+Epoch  10 | train_loss=1.0393 train_acc=98.14% test_acc=72.52% lr=8.27e-06 time=2069s
+Epoch  11 | train_loss=1.0372 train_acc=98.16% test_acc=72.66% lr=4.77e-06 time=2257s
+Epoch  12 | train_loss=1.0365 train_acc=98.08% test_acc=72.38% lr=2.16e-06 time=2445s
+Epoch  13 | train_loss=1.0352 train_acc=98.22% test_acc=72.31% lr=5.46e-07 time=2633s
+Epoch  14 | train_loss=1.0313 train_acc=98.39% test_acc=72.73% lr=0.00e+00 time=2821s
+
+===== sonn_polish_flag_15 =====
+Best: 72.73% at epoch 14
+Params: 17,140,967
+Grid: 32³
+Backbone: small
+Batch: 8
+Time: 2821s

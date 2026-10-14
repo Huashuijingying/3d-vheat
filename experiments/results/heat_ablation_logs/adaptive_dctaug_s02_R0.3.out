@@ -1,0 +1,6 @@
+✓ CUDA Tiles 加速算子已加载
+clean@-        clean=0.7930 usage=0.00
+filtered@-     clean=0.7806 usage=1.00
+avg@-          clean=0.7957 usage=1.00
+gate@0.5       clean=0.7941 usage=0.15
+gate@0.7       clean=0.7887 usage=0.29

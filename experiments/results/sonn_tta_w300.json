@@ -1,0 +1,30 @@
+{
+  "lowpass": {
+    "acc": 0.7307425399028452,
+    "cutoff": 0.5,
+    "n": 2882
+  },
+  "meta": {
+    "backbone": "small",
+    "batch_size": 8,
+    "ckpt": "checkpoints_sonn_w300/best_model.pth",
+    "device": "cuda",
+    "fp32": true,
+    "grid": 32,
+    "lowpass": 0.5,
+    "n_samples": 2882,
+    "num_classes": 15,
+    "seed": 0,
+    "sigma": 0.2,
+    "timestamp": "2026-10-01 09:43:37",
+    "voxel_mode": "gaussian"
+  },
+  "raw": {
+    "acc": 0.731089521165857,
+    "n": 2882
+  },
+  "tta": {
+    "acc": 0.731089521165857,
+    "n": 2882
+  }
+}

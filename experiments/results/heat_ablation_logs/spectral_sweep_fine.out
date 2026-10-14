@@ -1,0 +1,10 @@
+=== [spectral-filter] R=0.3 -> experiments/results/spectral_filter_R0.3.json
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/spectral_filter_R0.3.json | clean_acc=0.7290 n=1860
+=== [spectral-filter] R=0.4 -> experiments/results/spectral_filter_R0.4.json
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/spectral_filter_R0.4.json | clean_acc=0.7522 n=1860
+=== [spectral-filter] R=0.45 -> experiments/results/spectral_filter_R0.45.json
+✓ CUDA Tiles 加速算子已加载
+[OK] wrote experiments/results/spectral_filter_R0.45.json | clean_acc=0.7554 n=1860
+=== spectral filter sweep done (2026-09-18 17:50:29) ===

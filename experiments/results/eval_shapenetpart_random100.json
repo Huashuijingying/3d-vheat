@@ -1,0 +1,49 @@
+{
+  "batch_size": 8,
+  "checkpoint": null,
+  "class_miou": 0.01052457592009687,
+  "dataset": "shapenetpart_test",
+  "instance_miou": 0.017039594124040658,
+  "meta": {
+    "amp": false,
+    "device": "cuda",
+    "timestamp": "2026-09-24 23:42:33"
+  },
+  "model_config": {
+    "backbone": "small",
+    "grid_size": 32,
+    "num_classes": 50,
+    "points": 2048,
+    "sigma": 0.05
+  },
+  "n_samples": 100,
+  "n_shapes_per_category": {
+    "Airplane": 15,
+    "Car": 5,
+    "Chair": 30,
+    "Guitar": 6,
+    "Knife": 2,
+    "Lamp": 8,
+    "Mug": 1,
+    "Pistol": 3,
+    "Rocket": 1,
+    "Skateboard": 3,
+    "Table": 26
+  },
+  "part_miou_global": 0.003105562376534938,
+  "per_category": {
+    "Airplane": 0.10778705233065865,
+    "Car": 0.0,
+    "Chair": 0.0,
+    "Guitar": 0.0,
+    "Knife": 0.0012555811386923469,
+    "Lamp": 0.0,
+    "Mug": 0.0,
+    "Pistol": 0.0,
+    "Rocket": 0.0036111111111111114,
+    "Skateboard": 0.0,
+    "Table": 0.003116590540603464
+  },
+  "point_acc": 0.0422509765625,
+  "random_init": true
+}

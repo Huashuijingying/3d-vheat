@@ -1,0 +1,30 @@
+{
+  "lowpass": {
+    "acc": 0.7262317834836919,
+    "cutoff": 0.5,
+    "n": 2882
+  },
+  "meta": {
+    "backbone": "small",
+    "batch_size": 8,
+    "ckpt": "checkpoints_sonn_pb_t50_rs_flagship_200/best_model.pth",
+    "device": "cuda",
+    "fp32": true,
+    "grid": 32,
+    "lowpass": 0.5,
+    "n_samples": 2882,
+    "num_classes": 15,
+    "seed": 0,
+    "sigma": 0.2,
+    "timestamp": "2026-10-01 09:44:20",
+    "voxel_mode": "gaussian"
+  },
+  "raw": {
+    "acc": 0.7262317834836919,
+    "n": 2882
+  },
+  "tta": {
+    "acc": 0.7258848022206801,
+    "n": 2882
+  }
+}

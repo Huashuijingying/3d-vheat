@@ -1,0 +1,2 @@
+✓ CUDA Tiles 加速算子已加载
+[OK] instance_mIoU=0.7128 class_mIoU=0.5871 part_mIoU=0.4921 pt_acc=0.8105 -> experiments/results/smoke_shapenetpart_miou.json
