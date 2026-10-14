@@ -1,9 +1,0 @@
-Epoch   0 | loss=4.0638 train_pt_acc=19.91% inst_miou=24.15% cls_miou=6.81% test_pt_acc=29.42% lr=0.00e+00 train=9s epoch=11s peak_mem=3474MiB total=11s
-
-===== shapenetpart_v2_smoke =====
-Best instance mIoU: 24.15% at epoch 0
-Params: 20,950,062 (head: 3,791,140)
-Grid: 32³  voxel: gaussian σ=0.05
-Backbone: small  Batch: 4
-Peak mem: 3474MiB
-Time: 11s (11s/epg avg)
